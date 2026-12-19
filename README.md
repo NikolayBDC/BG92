@@ -1,18 +1,19 @@
 # Bavarian Garage 92
 
-Статический сайт автосервиса BMW в Севастополе с федеральным направлением удалённого кодирования и программирования. Исходный архив — `BG92-main.zip`; проект прошёл две фазы модернизации, технический аудит и миграцию публикации на Cloudflare Worker 19–20.12.2026. Сторонних npm-зависимостей нет.
+Статический сайт Bavarian Garage 92 — автомобильной инженерно-технической компании из Севастополя. Исходный архив — `BG92-main.zip`; проект прошёл технический аудит, федеральную SEO-фазу, миграцию публикации на Cloudflare Worker и первый этап корпоративного позиционирования 19–20.12.2026. Сторонних npm-зависимостей нет.
 
 ## Что внутри
 
-- `index.html` — главная: федеральный оффер, девять направлений, форматы работы, процесс, сценарии, FAQ и форма. Карта Яндекса подключается по нажатию, без автоматической загрузки стороннего iframe.
+- `index.html` — главная: корпоративный оффер, шесть направлений (девять страниц услуг), инженерный метод, форматы работы, процесс, сценарии, журнал, FAQ и форма. Карта Яндекса подключается по нажатию, без автоматической загрузки стороннего iframe.
+- `about.html` — страница компании: инженерные принципы, опыт, шесть направлений, границы ответственности и запрос. URL добавлен в `sitemap.xml`.
 - `remote.html` — удалённая работа по России; `fdl-coding.html`, `vo-coding.html`, `bmw-programming.html`, `diagnostic.html`, `coding.html`, `carplay.html`, `chiptuning.html`, `retrofit.html` — страницы услуг.
 - `blog.html`, `blog/*.html` — журнал из 10 статей; `rss.xml`, `sitemap.xml` генерируются из контента.
-- `assets/` — стили, изображения и скрипты: `site.css`, `inner.css`, `seo.css`, `site.js`, `analytics.js`, `analytics-config.js`, `boot.js`, `hero-garage.webp`, `og.jpg`.
-- `scripts/seo/*.mjs` — данные услуг/статей, шаблоны и генератор страниц, RSS и sitemap.
+- `assets/` — стили, изображения и скрипты: `site.css`, `inner.css`, `seo.css`, `corporate.css` (корпоративный слой поверх базовых стилей), `site.js`, `analytics.js`, `analytics-config.js`, `boot.js`, `hero-garage.webp`, `og.jpg`.
+- `scripts/seo/*.mjs` — данные услуг/статей, шаблоны (общие шапка, подвал, меню «Направления», формы) и генератор страниц, RSS и sitemap.
 - `scripts/build-static.mjs` — сборка в `dist/`; `scripts/check-static.mjs`, `scripts/check-worker.mjs` — проверки.
 - `worker/index.js` — Cloudflare Worker: CSP и заголовки безопасности, HTTPS-редиректы apex/www, корневой rewrite, однократное gzip-сжатие HTML, кеш и брендированная 404.
 - `wrangler.jsonc` — конфигурация Worker `bg92` и Static Assets (`dist/client`, привязка `ASSETS`, `run_worker_first: true`, `html_handling: "none"`). Custom Domains apex и `www` привязаны на стороне Cloudflare; DNS-записи и настройки зоны не изменялись. Актуальная схема и доказательства — [итоговый отчёт](docs/cloudflare-migration/09_FINAL_REPORT.md).
-- `docs/` — `cloudflare-migration/` (актуальный комплект из девяти документов), `AUDIT_REPORT.md` (исторический аудит до миграции), `seo/` (документация предыдущей фазы).
+- `docs/` — `corporate/PHASE1_IMPLEMENTATION.md` (текущий отчёт по корпоративному этапу), `cloudflare-migration/` (комплект миграции), `AUDIT_REPORT.md` (исторический аудит до миграции), `seo/` (документация федеральной SEO-фазы).
 - `dist/` — результат сборки, вручную не редактировать.
 
 ## Сборка и проверки
@@ -33,7 +34,13 @@ npm run check
 python -m http.server 8787 --bind 127.0.0.1 --directory dist/client
 ```
 
-После правок контента в `scripts/seo/services.mjs` или `scripts/seo/articles.mjs` сначала запускайте `npm run seo:generate`, затем сборку и проверки. Не редактируйте сгенерированные карточки услуг, статьи, `blog.html`, `rss.xml`, `sitemap.xml` вручную — изменения перезапишутся. Ручные страницы: `index.html`, `privacy.html`, `404.html`; общие шаблоны — `scripts/seo/render.mjs`, `scripts/seo/render-blog.mjs`.
+После правок контента в `scripts/seo/services.mjs` или `scripts/seo/articles.mjs` сначала запускайте `npm run seo:generate`, затем сборку и проверки. Не редактируйте сгенерированные карточки услуг, статьи, `blog.html`, `rss.xml` вручную — изменения перезапишутся. Ручные страницы: `index.html`, `about.html`, `privacy.html`, `404.html`; общие шаблоны — `scripts/seo/render.mjs`, `scripts/seo/render-blog.mjs`. `sitemap.xml` и `robots.txt` — статические файлы.
+
+## Корпоративный этап 1
+
+Реализованы согласованные решения корпоративного позиционирования без запуска новых услуг и без изменения тарифов: единая шапка с раскрывающимся меню «Направления» на всех страницах, новый подвал, страница `about.html`, переработанная главная с шестью направлениями и инженерным методом, единый корпоративный тон текстов услуг и журнала. Визуальные изменения собраны в `assets/corporate.css`; существующие фотоматериалы сохранены, новые изображения и внешние зависимости не добавлялись.
+
+Ссылки на прежние 22 URL и структура `blog/*.html` сохранены; добавлена одна страница — `about.html`. Отчёт с перечнем изменений, проверок и ограничений: [docs/corporate/PHASE1_IMPLEMENTATION.md](docs/corporate/PHASE1_IMPLEMENTATION.md).
 
 ## Аналитика, Вебвизор и заявки
 
@@ -57,6 +64,7 @@ python -m http.server 8787 --bind 127.0.0.1 --directory dist/client
 
 ## Документация
 
+- [Корпоративный этап 1: реализация и проверка](docs/corporate/PHASE1_IMPLEMENTATION.md)
 - [Аудит и итоги технической модернизации](docs/AUDIT_REPORT.md)
 - [Итоговый отчёт о миграции Cloudflare](docs/cloudflare-migration/09_FINAL_REPORT.md)
 - [Инвентаризация инфраструктуры](docs/cloudflare-migration/01_INFRASTRUCTURE_INVENTORY.md)
