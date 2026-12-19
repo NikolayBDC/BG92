@@ -7,7 +7,13 @@
     const main = document.getElementById('main');
     const backTop = document.getElementById('backTop');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const track = (name, params) => window.BG92Analytics?.track?.(name, params);
+    const track = (name, params) => {
+        try {
+            return window.BG92Analytics?.track?.(name, params);
+        } catch {
+            return undefined;
+        }
+    };
 
     const menuIsOpen = () => navMenu?.classList.contains('is-open') === true;
 
@@ -72,6 +78,19 @@
         top: 0,
         behavior: reduceMotion ? 'auto' : 'smooth'
     }));
+
+    const mapWrap = document.querySelector('[data-map]');
+    const mapFrame = mapWrap?.querySelector('iframe[data-map-src]');
+    const mapTrigger = mapWrap?.querySelector('[data-map-load]');
+    mapTrigger?.addEventListener('click', event => {
+        if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!mapFrame || !mapFrame.dataset.mapSrc) return;
+        event.preventDefault();
+        mapFrame.src = mapFrame.dataset.mapSrc;
+        mapFrame.hidden = false;
+        mapWrap.classList.add('is-loaded');
+        mapFrame.focus({ preventScroll: true });
+    });
 
     const setupAccordion = (selector, openClass) => {
         document.querySelectorAll(selector).forEach((button, index) => {
@@ -160,7 +179,7 @@
         formStarted = true;
         track('lead_form_start', { form: 'lead' });
     };
-    form?.addEventListener('focusin', markFormStart, { once: true });
+    form?.addEventListener('focusin', markFormStart);
     form?.addEventListener('change', event => {
         if (event.target instanceof HTMLSelectElement && event.target.name === 'service') {
             track('service_select', { service: event.target.value });
@@ -208,6 +227,7 @@
                 message.focus({ preventScroll: true });
             }
             form.reset();
+            formStarted = false;
         } catch {
             track('lead_form_error', { service: selectedService || 'not_selected' });
             if (message) {

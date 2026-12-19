@@ -105,6 +105,8 @@ if (/'unsafe-inline'|'unsafe-eval'/.test(worker)) fail("worker/index.js", "unsaf
 for (const directive of [
   "script-src 'self' https://mc.yandex.ru https://www.googletagmanager.com https://*.google-analytics.com",
   "connect-src 'self' https://formspree.io https://mc.yandex.ru",
+  "frame-src blob: https://yandex.ru https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.md https://mc.webvisor.com https://mc.webvisor.org",
+  "wss://mc.yandex.md",
   "style-src 'self' https://fonts.googleapis.com",
   "Strict-Transport-Security",
   "Cross-Origin-Resource-Policy"
@@ -118,6 +120,26 @@ for (const [file, html] of pageData) {
   }
   if (!/\bsrc="(?:\.\.\/|\/)?assets\/analytics\.js"/.test(html)) {
     fail(file, "analytics loader missing");
+  }
+}
+
+const leadForms = [...pageData.entries()].flatMap(([file, html]) =>
+  [...html.matchAll(/<form\b[^>]*id="leadForm"[\s\S]*?<\/form>/g)].map(match => ({ file, html: match[0] }))
+);
+if (leadForms.length !== 10) fail("scripts/seo/render.mjs", `expected 10 lead forms, found ${leadForms.length}`);
+for (const { file, html } of leadForms) {
+  if (!html.includes("ym-disable-keys") || !html.includes("ym-disable-submit")) {
+    fail(file, "lead form fields/submit are not excluded from Webvisor recording");
+  }
+  const phone = html.match(/<input\b[^>]*name="phone"[^>]*>/)?.[0];
+  const pattern = phone?.match(/\bpattern="([^"]+)"/)?.[1];
+  try {
+    const phonePattern = new RegExp(`^(?:${pattern})$`, "v");
+    if (!phonePattern.test("+7 999 123-45-67") || phonePattern.test("123")) {
+      fail(file, "phone pattern does not accept valid numbers and reject short input");
+    }
+  } catch {
+    fail(file, "phone pattern is invalid for HTML constraint validation");
   }
 }
 

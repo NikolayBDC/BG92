@@ -44,6 +44,23 @@ check(homeCsp.includes("script-src 'self'"), "strict script-src missing");
 check(homeCsp.includes("style-src 'self' https://fonts.googleapis.com"), "strict style-src missing");
 check(!homeCsp.includes("unsafe-inline") && !homeCsp.includes("unsafe-eval"), "CSP still permits unsafe code");
 check(homeCsp.includes("https://mc.yandex.ru") && homeCsp.includes("https://www.googletagmanager.com") && homeCsp.includes("https://*.google-analytics.com"), "analytics CSP allowlist missing");
+const cspDirectives = Object.fromEntries(homeCsp.split("; ").map(value => {
+  const space = value.indexOf(" ");
+  return space === -1 ? [value, ""] : [value.slice(0, space), value.slice(space + 1)];
+}));
+for (const origin of ["https://mc.yandex.com", "https://mc.yandex.md", "https://mc.webvisor.com", "https://mc.webvisor.org", "https://yastatic.net"]) {
+  check(cspDirectives["script-src"]?.includes(origin), `Yandex Metrica/Webvisor script origin missing: ${origin}`);
+}
+check(cspDirectives["frame-src"]?.includes("blob:"), "Webvisor blob frames are not allowed");
+for (const origin of ["https://mc.yandex.ru", "https://mc.yandex.md"]) {
+  check(cspDirectives["frame-src"]?.includes(origin), `Yandex Metrica frame origin missing: ${origin}`);
+  check(cspDirectives["connect-src"]?.includes(origin), `Yandex Metrica connect origin missing: ${origin}`);
+}
+for (const origin of ["wss://mc.yandex.ru", "wss://mc.yandex.md"]) {
+  check(cspDirectives["connect-src"]?.includes(origin), `Yandex Metrica WebSocket origin missing: ${origin}`);
+}
+check(cspDirectives["frame-src"]?.includes("https://yandex.ru"), "Yandex map frames are not allowed");
+check(!cspDirectives["frame-ancestors"] || cspDirectives["frame-ancestors"] === "'none'", "site framing protection changed");
 check(home.headers.get("Cache-Control") === "no-cache", "HTML is not no-cache");
 check(home.headers.get("X-Content-Type-Options") === "nosniff", "nosniff missing");
 check(home.headers.get("X-Frame-Options") === "DENY", "frame protection missing");

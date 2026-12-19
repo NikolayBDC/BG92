@@ -20,11 +20,15 @@
     var track = function (name, params) {
         if (typeof name !== "string" || !name) return;
         var details = params || {};
-        if (hasYandex) {
-            window.ym(Number(ymId), "reachGoal", name, details);
-        }
-        if (hasGoogle) {
-            window.gtag("event", name, details);
+        try {
+            if (hasYandex && typeof window.ym === "function") {
+                window.ym(Number(ymId), "reachGoal", name, details);
+            }
+            if (hasGoogle && typeof window.gtag === "function") {
+                window.gtag("event", name, details);
+            }
+        } catch (error) {
+            if (debug && window.console) window.console.warn("BG92 analytics event skipped:", name);
         }
         debugEvent(name, details);
     };
@@ -45,7 +49,7 @@
             clickmap: true,
             trackLinks: true,
             accurateTrackBounce: true,
-            webvisor: false
+            webvisor: config.webvisor === true
         });
         var yandexScript = document.createElement("script");
         yandexScript.async = true;
@@ -65,6 +69,8 @@
     var servicePages = /^(diagnostic|coding|carplay|chiptuning|retrofit|remote|fdl-coding|vo-coding|bmw-programming)\.html$/;
 
     document.addEventListener("click", function (event) {
+        // A handled control (for example, the inline map loader) is not an outbound navigation.
+        if (event.defaultPrevented) return;
         var link = event.target instanceof Element ? event.target.closest("a[href]") : null;
         if (!link) {
             var faq = event.target instanceof Element ? event.target.closest(".faq-question, .accordion-question") : null;

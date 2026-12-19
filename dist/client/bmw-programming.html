@@ -13,8 +13,9 @@
     <meta property="og:title" content="Программирование блоков BMW — обновление ПО | BG92">
     <meta property="og:description" content="Программирование блоков BMW: обновление и восстановление ПО, кодирование после прошивки, требования к питанию и проверка VIN. FDL и VO — отдельные процедуры.">
     <meta property="og:url" content="https://bavarian-garage.ru/bmw-programming.html">
-    <meta property="og:image" content="https://bavarian-garage.ru/assets/og.png">
-    <meta property="og:image:width" content="1733">
+    <meta property="og:image" content="https://bavarian-garage.ru/assets/og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1731">
     <meta property="og:image:height" content="909">
     <meta property="og:image:alt" content="Bavarian Garage 92 — независимый BMW-специалист в Севастополе">
     <meta name="twitter:card" content="summary_large_image">
@@ -33,7 +34,7 @@
     <a class="skip-link" href="#main">Перейти к содержанию</a>
     <header class="site-header" id="siteHeader">
         <div class="shell header-inner">
-            <a class="brand" href="index.html" aria-label="Bavarian Garage 92 — на главную"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
+            <a class="brand" href="index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
             <button class="nav-toggle" id="navToggle" type="button" aria-controls="navMenu" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span></button>
             <nav class="nav-menu" id="navMenu" aria-label="Основная навигация"><a href="index.html#services">Услуги</a><a href="remote.html">Удалённо</a><a href="index.html#process">Как работаю</a><a href="index.html#contacts">Контакты</a><a href="blog.html">Блог</a></nav>
             <a class="header-cta" href="#lead">Записаться <span aria-hidden="true">↗</span></a>
@@ -111,19 +112,19 @@
                 <div class="contact-shell reveal">
                     <div class="form-panel">
                         <div class="form-top"><span>Быстрая заявка</span><small>Ответ ≈ 15 минут</small></div>
-                        <form id="leadForm" action="https://formspree.io/f/xdaqqnlz" method="POST">
+                        <form id="leadForm" action="https://formspree.io/f/xdaqqnlz" method="POST" class="ym-disable-keys" data-analytics-form="lead">
                             <input type="hidden" name="_subject" value="Новая заявка с сайта Bavarian Garage 92">
                             <input type="hidden" name="_language" value="ru">
                             <div class="field-row">
-                                <label>Ваше имя<input type="text" name="name" autocomplete="name" maxlength="60" placeholder="Александр" required></label>
-                                <label>Телефон<input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+7 900 000-00-00" required></label>
+                                <label>Ваше имя<input type="text" name="name" autocomplete="name" maxlength="60" placeholder="Александр" required class="ym-disable-keys"></label>
+        <label>Телефон<input type="tel" name="phone" autocomplete="tel" inputmode="tel" minlength="10" maxlength="30" pattern="[0-9\(\)\-\+ ]{10,30}" title="Укажите телефон в формате +7 900 000-00-00" placeholder="+7 900 000-00-00" required class="ym-disable-keys"></label>
                             </div>
                             <div class="field-row">
-                                <label>BMW и год <small>необязательно</small><input type="text" name="car" autocomplete="off" maxlength="60" placeholder="F30 · 2017"></label>
-                                <label>VIN-код <small>необязательно</small><input type="text" name="vin" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="17" placeholder="WBA..."></label>
+                                <label>BMW и год <small>необязательно</small><input type="text" name="car" autocomplete="off" maxlength="60" placeholder="F30 · 2017" class="ym-disable-keys"></label>
+                                <label>VIN-код <small>необязательно</small><input type="text" name="vin" autocomplete="off" autocapitalize="characters" spellcheck="false" minlength="17" maxlength="17" pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" title="VIN состоит из 17 латинских букв и цифр (без I, O и Q) или оставьте поле пустым" placeholder="WBA..." class="ym-disable-keys"></label>
                             </div>
                             <label>Что нужно сделать?
-                                <select name="service" required>
+                                <select name="service" required class="ym-disable-keys">
                                         <option value="">Выберите услугу</option>
                                         <option value="Диагностика">Диагностика</option>
                                         <option value="Кодинг">Кодинг</option>
@@ -136,9 +137,9 @@
                                         <option value="Выезд / удалённо">Выезд / удалённо</option>
                                 </select>
                             </label>
-                            <label>Комментарий <small>необязательно</small><textarea name="message" rows="4" maxlength="1000" placeholder="Модель, город, желаемый результат или симптомы"></textarea></label>
+                            <label>Комментарий <small>необязательно</small><textarea name="message" rows="4" maxlength="1000" placeholder="Модель, город, желаемый результат или симптомы" class="ym-disable-keys"></textarea></label>
                             <div id="formMessage" class="form-message" role="status" aria-live="polite" tabindex="-1"></div>
-                            <button class="button button-primary form-submit" type="submit">Отправить заявку <span>↗</span></button>
+                            <button class="button button-primary form-submit ym-disable-submit" type="submit">Отправить заявку <span>↗</span></button>
                             <p class="form-note">Нажимая кнопку, вы соглашаетесь с <a href="privacy.html">условиями обработки данных</a> для связи по заявке.</p>
                         </form>
                     </div>
