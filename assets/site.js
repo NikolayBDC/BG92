@@ -16,9 +16,17 @@
     };
 
     const menuIsOpen = () => navMenu?.classList.contains('is-open') === true;
+    const navGroup = navMenu?.querySelector('[data-nav-group]');
+    const navGroupToggle = navGroup?.querySelector('.nav-group-toggle');
+    const setDirections = open => {
+        if (!navGroup || !navGroupToggle) return;
+        navGroup.classList.toggle('is-open', open);
+        navGroupToggle.setAttribute('aria-expanded', String(open));
+    };
 
     const closeMenu = (returnFocus = false) => {
         if (!navToggle || !navMenu) return;
+        setDirections(false);
         navToggle.setAttribute('aria-expanded', 'false');
         navToggle.setAttribute('aria-label', 'Открыть меню');
         navMenu.classList.remove('is-open');
@@ -39,14 +47,21 @@
     });
 
     navMenu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
+    navGroupToggle?.addEventListener('click', () => setDirections(!navGroup.classList.contains('is-open')));
     document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && navGroup?.classList.contains('is-open') && !menuIsOpen()) {
+            setDirections(false);
+            navGroupToggle.focus();
+            return;
+        }
         if (!menuIsOpen()) return;
         if (event.key === 'Escape') {
             closeMenu(true);
             return;
         }
         if (event.key === 'Tab' && navToggle && navMenu) {
-            const focusable = [navToggle, ...navMenu.querySelectorAll('a')];
+            const focusable = [navToggle, navGroupToggle, ...navMenu.querySelectorAll('a')]
+                .filter(element => element && (element !== navToggle && element.closest('.nav-group-panel') && window.innerWidth <= 1160 && !navGroup?.classList.contains('is-open') ? false : true));
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
             if (event.shiftKey && document.activeElement === first) {
@@ -59,6 +74,7 @@
         }
     });
     document.addEventListener('click', event => {
+        if (navGroup?.classList.contains('is-open') && !navGroup.contains(event.target)) setDirections(false);
         if (!menuIsOpen() || !navToggle || !navMenu) return;
         if (!navToggle.contains(event.target) && !navMenu.contains(event.target)) closeMenu();
     });
@@ -222,7 +238,7 @@
             if (message) {
                 message.className = 'form-message is-visible success';
                 message.setAttribute('role', 'status');
-                message.textContent = `Спасибо, ${data.get('name')}! Заявка отправлена — свяжусь с вами в ближайшее время.`;
+                message.textContent = `Спасибо, ${data.get('name')}! Запрос получен — BG92 свяжется с вами в ближайшее время.`;
                 message.setAttribute('tabindex', '-1');
                 message.focus({ preventScroll: true });
             }

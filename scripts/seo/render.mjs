@@ -3,7 +3,8 @@ export const OG_IMAGE = `${SITE}/assets/og.jpg`;
 export const PHONE = "+79786835691";
 export const PHONE_LABEL = "+7 (978) 683-56-91";
 export const TELEGRAM = "https://t.me/NikolayBDC";
-export const TODAY = "2026-12-19";
+export const TODAY = "2026-12-20";
+export const TODAY_LABEL = TODAY.split("-").reverse().join(".");
 
 export const serviceOptions = [
   "Диагностика",
@@ -27,7 +28,7 @@ export const jsonLd = value => `<script type="application/ld+json">\n${JSON.stri
 
 export const businessRef = {
   "@id": `${SITE}/#business`,
-  "@type": ["AutoRepair", "Organization"],
+  "@type": ["Organization", "ProfessionalService"],
   name: "Bavarian Garage 92",
   url: `${SITE}/`
 };
@@ -43,15 +44,35 @@ export const breadcrumbList = items => ({
   }))
 });
 
-export function siteHeader({ root = "", current = "" } = {}) {
-  const blogCurrent = current === "blog" ? ' aria-current="page"' : "";
-  const remoteCurrent = current === "remote" ? ' aria-current="page"' : "";
+export function siteHeader({ root = "", current = "", leadHref = "#lead" } = {}) {
+  const currentAttr = key => current === key ? ' aria-current="page"' : "";
+  const directionKeys = ["diagnostic", "coding", "fdl-coding", "vo-coding", "bmw-programming", "chiptuning", "retrofit", "carplay", "remote"];
+  const directionsCurrent = directionKeys.includes(current) ? ' aria-current="true"' : "";
   return `<header class="site-header" id="siteHeader">
         <div class="shell header-inner">
-            <a class="brand" href="${root}index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
+            <a class="brand" href="${root}index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>Инженерные решения · Севастополь</small></span></a>
             <button class="nav-toggle" id="navToggle" type="button" aria-controls="navMenu" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span></button>
-            <nav class="nav-menu" id="navMenu" aria-label="Основная навигация"><a href="${root}index.html#services">Услуги</a><a href="${root}remote.html"${remoteCurrent}>Удалённо</a><a href="${root}index.html#process">Как работаю</a><a href="${root}index.html#contacts">Контакты</a><a href="${root}blog.html"${blogCurrent}>Блог</a></nav>
-            <a class="header-cta" href="#lead">Записаться <span aria-hidden="true">↗</span></a>
+            <nav class="nav-menu" id="navMenu" aria-label="Основная навигация">
+                <div class="nav-group" data-nav-group>
+                    <button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="directionsMenu"${directionsCurrent}>Направления <span aria-hidden="true">⌄</span></button>
+                    <div class="nav-group-panel" id="directionsMenu">
+                        <div class="nav-group-inner">
+                            <a href="${root}diagnostic.html"><span>01 / Diagnostics</span><strong>Диагностика</strong><small>Понять состояние электроники</small></a>
+                            <a href="${root}coding.html"><span>02 / Coding</span><strong>Кодирование</strong><small>FDL, VO и программирование</small></a>
+                            <a href="${root}chiptuning.html"><span>03 / Performance</span><strong>Чип-тюнинг</strong><small>Калибровка под двигатель</small></a>
+                            <a href="${root}retrofit.html"><span>04 / Retrofit</span><strong>Ретрофит</strong><small>Штатные функции и оборудование</small></a>
+                            <a href="${root}carplay.html"><span>05 / Multimedia</span><strong>Мультимедиа</strong><small>CarPlay и Android Auto</small></a>
+                            <a href="${root}remote.html"><span>06 / Remote</span><strong>Удалённо</strong><small>Работа по России</small></a>
+                            <a class="nav-group-all" href="${root}index.html#services">Все направления <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                </div>
+                <a href="${root}about.html"${currentAttr("about")}>О компании</a>
+                <a href="${root}index.html#process">Как мы работаем</a>
+                <a href="${root}blog.html"${currentAttr("blog")}>Блог</a>
+                <a href="${root}index.html#contacts">Контакты</a>
+            </nav>
+            <a class="header-cta" href="${leadHref}">Обсудить задачу <span aria-hidden="true">↗</span></a>
         </div>
     </header>`;
 }
@@ -59,21 +80,23 @@ export function siteHeader({ root = "", current = "" } = {}) {
 export function siteFooter({ root = "", leadHref = "#lead" } = {}) {
   return `<footer class="site-footer">
         <div class="shell footer-top">
-            <a class="brand" href="${root}index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
-            <p>Независимый специалист по электронике BMW</p>
+            <a class="brand" href="${root}index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>Инженерные решения · Севастополь</small></span></a>
+            <p>Автомобильная инженерно-техническая компания</p>
             <div><a href="${root}privacy.html">Конфиденциальность</a><a href="${TELEGRAM}" target="_blank" rel="noopener">Telegram</a></div>
         </div>
-        <nav class="shell footer-directory" aria-label="Направления и материалы">
-            <a href="${root}remote.html">Удалённое кодирование по России</a>
-            <a href="${root}fdl-coding.html">FDL Coding</a>
-            <a href="${root}vo-coding.html">VO Coding</a>
-            <a href="${root}bmw-programming.html">Программирование блоков</a>
-            <a href="${root}diagnostic.html">Диагностика BMW</a>
-            <a href="${root}blog.html">Блог</a>
+        <nav class="shell footer-directory" aria-label="Направления BG92">
+            <a href="${root}diagnostic.html">Diagnostics</a>
+            <a href="${root}coding.html">Coding</a>
+            <a href="${root}chiptuning.html">Performance</a>
+            <a href="${root}retrofit.html">Retrofit</a>
+            <a href="${root}carplay.html">Multimedia</a>
+            <a href="${root}remote.html">Remote</a>
+            <a href="${root}blog.html">Журнал</a>
+            <a href="${root}about.html">О компании</a>
         </nav>
-        <div class="shell footer-bottom"><span>© <span id="year">2026</span> Bavarian Garage 92</span><span>Не является официальным дилером BMW AG</span></div>
+        <div class="shell footer-bottom"><span>© <span id="year">2026</span> Bavarian Garage 92</span><span>Не является официальным дилером BMW AG. BMW и названия моделей — товарные знаки правообладателей.</span></div>
     </footer>
-    <nav class="mobile-actions" aria-label="Быстрые действия"><a href="tel:${PHONE}">Позвонить</a><a href="${leadHref}">Записаться</a></nav>
+    <nav class="mobile-actions" aria-label="Быстрые действия"><a href="tel:${PHONE}">Позвонить</a><a href="${leadHref}">Обсудить задачу</a></nav>
     <button class="back-top" id="backTop" type="button" aria-label="Наверх">↑</button>`;
 }
 
@@ -89,7 +112,7 @@ export function leadForm(defaultService = "") {
     return `<option value="${esc(label)}"${selected}>${esc(label)}</option>`;
   }).join("\n                                        ");
   return `<div class="form-panel">
-                        <div class="form-top"><span>Быстрая заявка</span><small>Ответ ≈ 15 минут</small></div>
+                        <div class="form-top"><span>Запрос в BG92</span><small>Ответ ≈ 15 минут</small></div>
                         <form id="leadForm" action="https://formspree.io/f/xdaqqnlz" method="POST" class="ym-disable-keys" data-analytics-form="lead">
                             <input type="hidden" name="_subject" value="Новая заявка с сайта Bavarian Garage 92">
                             <input type="hidden" name="_language" value="ru">
@@ -135,9 +158,9 @@ export function head({ title, description, canonical, ogType = "website", root =
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1731">
     <meta property="og:image:height" content="909">
-    <meta property="og:image:alt" content="Bavarian Garage 92 — независимый BMW-специалист в Севастополе">
+    <meta property="og:image:alt" content="Bavarian Garage 92 — инженерные решения для электроники BMW в Севастополе">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image:alt" content="Bavarian Garage 92 — независимый BMW-специалист в Севастополе">
+    <meta name="twitter:image:alt" content="Bavarian Garage 92 — инженерные решения для электроники BMW в Севастополе">
     ${extraMeta}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,6 +170,7 @@ export function head({ title, description, canonical, ogType = "website", root =
     <link rel="stylesheet" href="${root}assets/site.css">
     <link rel="stylesheet" href="${root}assets/inner.css">
     <link rel="stylesheet" href="${root}assets/seo.css">
+    <link rel="stylesheet" href="${root}assets/corporate.css">
 </head>`;
 }
 
@@ -238,7 +262,7 @@ export function renderServicePage(service) {
   return `${head({ title: service.title, description: service.metaDescription, canonical: pageUrl, root: "", extraMeta: meta })}
 <body class="inner-page" data-page="${service.key}">
     <a class="skip-link" href="#main">Перейти к содержанию</a>
-    ${siteHeader({ current: service.key })}
+    ${siteHeader({ current: service.key, leadHref: "#lead" })}
 
     <main id="main">
         <section class="detail-hero" aria-labelledby="pageTitle">
@@ -339,7 +363,7 @@ const body = article.sections.map(section => `<section class="article-part" aria
   return `${head({ title: article.seoTitle, description: article.description, canonical: pageUrl, ogType: "article", root, extraMeta: meta })}
 <body class="inner-page" data-page="article">
     <a class="skip-link" href="#main">Перейти к содержанию</a>
-    ${siteHeader({ root, current: "blog" }).replace('href="#lead"', `href="${ctaHref}"`)}
+    ${siteHeader({ root, current: "blog", leadHref: ctaHref })}
 
     <main id="main">
         <section class="detail-hero article-hero" aria-labelledby="pageTitle">
@@ -354,7 +378,7 @@ const body = article.sections.map(section => `<section class="article-part" aria
                     </div>
                     <aside class="detail-summary" aria-label="Сведения о материале">
                         <div class="detail-summary-head"><span>BG92 / JOURNAL</span><span>${article.categoryCode}</span></div>
-                        <dl><div><dt>Тема</dt><dd>${article.category}</dd></div><div><dt>Чтение</dt><dd>≈ ${article.readingTime} минут</dd></div><div><dt>Обновлено</dt><dd><time datetime="${TODAY}">19.12.2026</time></dd></div><div><dt>Уровень</dt><dd>${article.level}</dd></div></dl>
+ <dl><div><dt>Тема</dt><dd>${article.category}</dd></div><div><dt>Чтение</dt><dd>≈ ${article.readingTime} минут</dd></div><div><dt>Обновлено</dt><dd><time datetime="${TODAY}">${TODAY_LABEL}</time></dd></div><div><dt>Уровень</dt><dd>${article.level}</dd></div></dl>
                         <p class="detail-summary-note">Материал объясняет принципы и не заменяет проверку конкретного автомобиля по VIN и считанной конфигурации.</p>
                     </aside>
                 </div>
