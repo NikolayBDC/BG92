@@ -4,15 +4,21 @@
     const header = document.getElementById('siteHeader');
     const navToggle = document.getElementById('navToggle');
     const navMenu = document.getElementById('navMenu');
+    const main = document.getElementById('main');
     const backTop = document.getElementById('backTop');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const track = (name, params) => window.BG92Analytics?.track?.(name, params);
+
+    const menuIsOpen = () => navMenu?.classList.contains('is-open') === true;
 
     const closeMenu = (returnFocus = false) => {
         if (!navToggle || !navMenu) return;
         navToggle.setAttribute('aria-expanded', 'false');
         navToggle.setAttribute('aria-label', 'Открыть меню');
         navMenu.classList.remove('is-open');
+        navMenu.toggleAttribute('inert', window.innerWidth <= 1160);
         body.classList.remove('menu-open');
+        main?.removeAttribute('inert');
         if (returnFocus) navToggle.focus();
     };
 
@@ -21,12 +27,34 @@
         navToggle.setAttribute('aria-expanded', String(willOpen));
         navToggle.setAttribute('aria-label', willOpen ? 'Закрыть меню' : 'Открыть меню');
         navMenu?.classList.toggle('is-open', willOpen);
+        navMenu?.toggleAttribute('inert', !willOpen);
         body.classList.toggle('menu-open', willOpen);
+        main?.toggleAttribute('inert', willOpen);
     });
 
     navMenu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && navMenu?.classList.contains('is-open')) closeMenu(true);
+        if (!menuIsOpen()) return;
+        if (event.key === 'Escape') {
+            closeMenu(true);
+            return;
+        }
+        if (event.key === 'Tab' && navToggle && navMenu) {
+            const focusable = [navToggle, ...navMenu.querySelectorAll('a')];
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+    document.addEventListener('click', event => {
+        if (!menuIsOpen() || !navToggle || !navMenu) return;
+        if (!navToggle.contains(event.target) && !navMenu.contains(event.target)) closeMenu();
     });
     window.addEventListener('resize', () => {
         if (window.innerWidth > 1160) closeMenu();
@@ -62,7 +90,9 @@
                 const open = item.classList.toggle(openClass);
                 button.setAttribute('aria-expanded', String(open));
                 answer.setAttribute('aria-hidden', String(!open));
+                answer.inert = !open;
             });
+            answer.inert = !initiallyOpen;
         });
     };
     setupAccordion('.faq-question', 'is-open');
@@ -107,6 +137,9 @@
     const serviceNames = {
         diagnostic: 'Диагностика',
         coding: 'Кодинг',
+        'fdl-coding': 'FDL-кодирование',
+        'vo-coding': 'VO-кодирование',
+        'bmw-programming': 'Программирование блоков BMW',
         carplay: 'Активация CarPlay',
         chiptuning: 'Чип-тюнинг',
         retrofit: 'Ретрофит',
@@ -120,10 +153,37 @@
 
     const form = document.getElementById('leadForm');
     const message = document.getElementById('formMessage');
+    const vin = form?.querySelector('input[name="vin"]');
+    let formStarted = false;
+    const markFormStart = () => {
+        if (formStarted) return;
+        formStarted = true;
+        track('lead_form_start', { form: 'lead' });
+    };
+    form?.addEventListener('focusin', markFormStart, { once: true });
+    form?.addEventListener('change', event => {
+        if (event.target instanceof HTMLSelectElement && event.target.name === 'service') {
+            track('service_select', { service: event.target.value });
+        }
+    });
+    vin?.addEventListener('input', () => {
+        const cleaned = vin.value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '').slice(0, 17);
+        if (vin.value !== cleaned) vin.value = cleaned;
+    });
+
     form?.addEventListener('submit', async event => {
         event.preventDefault();
+        if (form.getAttribute('aria-busy') === 'true') return;
+        ['name', 'phone', 'car', 'vin'].forEach(fieldName => {
+            const field = form.elements.namedItem(fieldName);
+            if (field instanceof HTMLInputElement) field.value = field.value.trim();
+        });
+        const selectedService = form.elements.namedItem('service')?.value || '';
+        track('lead_form_submit', { service: selectedService || 'not_selected' });
         const submit = form.querySelector('button[type="submit"]');
         const originalText = submit?.innerHTML;
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 15000);
         if (submit) {
             submit.disabled = true;
             submit.textContent = 'Отправляем…';
@@ -135,9 +195,11 @@
             const response = await fetch(form.action, {
                 method: 'POST',
                 body: data,
-                headers: { Accept: 'application/json' }
+                headers: { Accept: 'application/json' },
+                signal: controller.signal
             });
             if (!response.ok) throw new Error('Form response was not successful');
+            track('lead_form_success', { service: selectedService || 'not_selected' });
             if (message) {
                 message.className = 'form-message is-visible success';
                 message.setAttribute('role', 'status');
@@ -147,6 +209,7 @@
             }
             form.reset();
         } catch {
+            track('lead_form_error', { service: selectedService || 'not_selected' });
             if (message) {
                 message.className = 'form-message is-visible error';
                 message.setAttribute('role', 'alert');
@@ -155,6 +218,7 @@
                 message.focus({ preventScroll: true });
             }
         } finally {
+            window.clearTimeout(timeout);
             form.setAttribute('aria-busy', 'false');
             if (submit) {
                 submit.disabled = false;

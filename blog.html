@@ -4,23 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080a0d">
-    <title>Блог о кодинге и диагностике BMW — Bavarian Garage 92</title>
-    <meta name="description" content="Практические материалы о кодинге и компьютерной диагностике BMW: что проверить до изменения настроек и перед покупкой автомобиля с пробегом.">
+    <title>Блог BG92: электроника, кодирование и диагностика BMW</title>
+    <meta name="description" content="Журнал Bavarian Garage 92: как работает кодирование BMW, чем отличается программирование блоков, как проверить BMW перед покупкой и подготовить удалённый сеанс.">
     <link rel="canonical" href="https://bavarian-garage.ru/blog.html">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:site_name" content="Bavarian Garage 92">
-    <meta property="og:title" content="Блог о BMW — Bavarian Garage 92">
-    <meta property="og:description" content="Практические памятки о кодинге и диагностике BMW без универсальных обещаний.">
+    <meta property="og:title" content="Блог BG92: электроника, кодирование и диагностика BMW">
+    <meta property="og:description" content="Журнал Bavarian Garage 92: как работает кодирование BMW, чем отличается программирование блоков, как проверить BMW перед покупкой и подготовить удалённый сеанс.">
     <meta property="og:url" content="https://bavarian-garage.ru/blog.html">
     <meta property="og:image" content="https://bavarian-garage.ru/assets/og.png">
+    <meta property="og:image:width" content="1733">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Bavarian Garage 92 — независимый BMW-специалист в Севастополе">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image:alt" content="Bavarian Garage 92 — независимый BMW-специалист в Севастополе">
+    <meta name="robots" content="index,follow">
+    <link rel="alternate" type="application/rss+xml" title="Журнал BG92" href="rss.xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
-    <script>document.documentElement.classList.add('js');</script>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <script src="assets/boot.js"></script>
     <link rel="stylesheet" href="assets/site.css">
     <link rel="stylesheet" href="assets/inner.css">
+    <link rel="stylesheet" href="assets/seo.css">
 </head>
 <body class="inner-page" data-page="blog">
     <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -28,7 +36,7 @@
         <div class="shell header-inner">
             <a class="brand" href="index.html" aria-label="Bavarian Garage 92 — на главную"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
             <button class="nav-toggle" id="navToggle" type="button" aria-controls="navMenu" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span></button>
-            <nav class="nav-menu" id="navMenu" aria-label="Основная навигация"><a href="index.html#services">Услуги</a><a href="index.html#process">Как работаю</a><a href="index.html#about">О мастере</a><a href="index.html#contacts">Контакты</a><a href="blog.html" aria-current="page">Блог</a></nav>
+            <nav class="nav-menu" id="navMenu" aria-label="Основная навигация"><a href="index.html#services">Услуги</a><a href="remote.html">Удалённо</a><a href="index.html#process">Как работаю</a><a href="index.html#contacts">Контакты</a><a href="blog.html" aria-current="page">Блог</a></nav>
             <a class="header-cta" href="index.html#form">Записаться <span aria-hidden="true">↗</span></a>
         </div>
     </header>
@@ -37,117 +45,349 @@
         <section class="detail-hero blog-hero" aria-labelledby="pageTitle">
             <div class="detail-gridlines" aria-hidden="true"></div>
             <div class="shell">
-                <div class="breadcrumbs"><a href="index.html">Главная</a><i aria-hidden="true"></i><span>Блог</span></div>
-                <div class="detail-hero-layout">
-                    <div>
-                        <span class="detail-kicker">Практика · без мифов и универсальных обещаний</span>
-                        <h1 id="pageTitle">Блог о BMW<br>электронике</h1>
-                        <p class="detail-lead">Короткие памятки о подготовке к кодингу и диагностике. Они помогут сформулировать задачу, понять ограничения и осознанно выбрать услугу.</p>
-                        <div class="detail-actions"><a class="button button-primary" href="#materials">Читать материалы <span aria-hidden="true">↓</span></a><a class="button button-ghost" href="index.html#services">Выбрать услугу</a></div>
+                <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><i aria-hidden="true"></i><span aria-current="page">Блог</span></nav>
+                <div class="article-hero-inner">
+                    <div class="article-hero-copy">
+                        <span class="detail-kicker">Журнал · электроника BMW · практика</span>
+                        <h1 id="pageTitle">Блог о BMW:<br>электроника без мифов</h1>
+                        <p class="detail-lead">Кодирование, диагностика, программирование и дооснащение BMW. Объясняю, как устроены функции, что можно проверить по VIN и где заканчиваются возможности одной настройки. Без обещаний «включить всё» и инструкций наугад.</p>
                     </div>
-                    <aside class="detail-summary" aria-label="О материалах">
-                        <div class="detail-summary-head"><span>BG92 / NOTES</span><span>Обновлено</span></div>
+                    <aside class="detail-summary" aria-label="О журнале">
+                        <div class="detail-summary-head"><span>BG92 / JOURNAL</span><span>10 материалов</span></div>
                         <dl>
-                            <div><dt>Материалы</dt><dd>2 памятки</dd></div>
-                            <div><dt>Темы</dt><dd>Кодинг / диагностика</dd></div>
-                            <div><dt>Для кого</dt><dd>Владельцы BMW</dd></div>
-                            <div><dt>Регион</dt><dd>Севастополь / Россия</dd></div>
+                            <div><dt>Направление</dt><dd>Электроника BMW</dd></div>
+                            <div><dt>Подход</dt><dd>Практика и ограничения</dd></div>
+                            <div><dt>Проверка</dt><dd>По VIN и конфигурации</dd></div>
+                            <div><dt>Обновлено</dt><dd><time datetime="2026-12-19">19.12.2026</time></dd></div>
                         </dl>
-                        <p class="detail-summary-note">Конкретные возможности автомобиля определяются после проверки его комплектации и текущего состояния.</p>
+                        <p class="detail-summary-note">Материалы объясняют принципы и не заменяют диагностику конкретного автомобиля. Перед изменениями сохраняются исходные данные.</p>
                     </aside>
                 </div>
             </div>
         </section>
 
-        <nav class="detail-nav" aria-label="Навигация по странице"><div class="shell"><strong>07</strong><a href="#coding-guide">Перед кодингом</a><a href="#diagnostic-guide">Перед покупкой</a><a href="#consultation">Задать вопрос</a></div></nav>
-
-        <section class="detail-section" id="materials" aria-labelledby="materialsTitle">
+        <section class="blog-index-section" aria-labelledby="materialsTitle">
             <div class="shell">
                 <div class="section-heading reveal">
-                    <div><span class="section-kicker">01 / Материалы</span><h2 id="materialsTitle">Что важно знать<br>до работ</h2></div>
-                    <p>Проверка исходного состояния и понятная постановка задачи важнее длинного списка обещанных функций.</p>
+                    <div><span class="section-kicker">01 / Библиотека</span><h2 id="materialsTitle">Что важно знать<br>до работ</h2></div>
+                    <p>Темы: Кодирование, Мультимедиа, Удалённая работа, Оборудование, Диагностика, Электроника, Оборудование и ПО, Модели. Начните с вопроса, который ближе к вашей задаче, а затем проверьте применимость к своему BMW.</p>
                 </div>
-
-                <div class="blog-list">
-                    <article class="post reveal" id="coding-guide">
-                        <div class="post-top"><span>Кодинг / памятка</span><time datetime="2026-08-03">Актуализировано 03.08.2026</time></div>
-                        <h2>Кодинг BMW: четыре проверки до изменения настроек</h2>
-                        <p>Одинаковые с виду BMW могут отличаться набором электронных блоков, версией программного обеспечения и комплектацией. Поэтому доступность функции нельзя надёжно определить только по модели и году выпуска: сначала нужна проверка конкретного автомобиля.</p>
-                        <div class="post-points" role="list" aria-label="Что проверить перед кодингом">
-                            <span role="listitem">VIN, серия кузова и точное описание желаемого результата</span>
-                            <span role="listitem">Текущее состояние блоков и отсутствие критичных ошибок</span>
-                            <span role="listitem">Стабильное питание и сохранение исходной конфигурации</span>
-                            <span role="listitem">Проверка изменённых функций и повторное чтение ошибок</span>
-                        </div>
-                        <p>Кодирование меняет программные параметры, но не добавляет отсутствующее оборудование. Если для функции нужны камера, антенна, модуль или другая аппаратная часть, сначала оценивается <a href="retrofit.html">дооснащение</a>. Для сомнительных симптомов разумно начать с <a href="diagnostic.html">компьютерной диагностики</a>, а уже затем менять настройки.</p>
-                        <div class="post-actions"><a class="button button-primary" href="coding.html">Подробнее о кодинге <span aria-hidden="true">↗</span></a><a class="button button-ghost" href="index.html?service=coding#form">Проверить задачу по VIN</a></div>
-                    </article>
-
-                    <article class="post reveal" id="diagnostic-guide">
-                        <div class="post-top"><span>Диагностика / памятка</span><time datetime="2026-08-03">Актуализировано 03.08.2026</time></div>
-                        <h2>Покупка BMW с пробегом: что даёт электронная диагностика</h2>
-                        <p>Диагностика перед покупкой помогает увидеть состояние доступных электронных систем на момент проверки. Она дополняет осмотр кузова, двигателя, ходовой части и документов, но не заменяет их и сама по себе не гарантирует отсутствие скрытых дефектов.</p>
-                        <div class="post-points" role="list" aria-label="Что входит в полезную электронную проверку">
-                            <span role="listitem">Идентификация доступных блоков и чтение записанных ошибок</span>
-                            <span role="listitem">Разделение актуальных и сохранённых событий с учётом контекста</span>
-                            <span role="listitem">Сверка конфигурации и признаков некорректного дооснащения</span>
-                            <span role="listitem">Проверка выбранных параметров и функций по симптомам</span>
-                        </div>
-                        <p>Отсутствие ошибок не равно идеальному состоянию: записи могли быть удалены, а часть механических проблем не фиксируется электроникой. Полезный результат — сохранённый отчёт и понятное объяснение, какие наблюдения требуют дополнительной проверки.</p>
-                        <div class="post-actions"><a class="button button-primary" href="diagnostic.html">Подробнее о диагностике <span aria-hidden="true">↗</span></a><a class="button button-ghost" href="index.html?service=diagnostic#form">Оставить заявку</a></div>
-                    </article>
+                <div class="journal-grid">
+<article class="journal-card">
+            <div class="journal-meta"><span>01 / Кодирование</span><span>≈ 7 мин</span></div>
+            <h2><a href="blog/fdl-coding.html">FDL Coding BMW: что это и как проходит настройка функций</a></h2>
+            <p>Что такое FDL-кодирование BMW, чем оно отличается от VO и прошивки, какие функции настраивают, как проходит работа по VIN и какие ограничения важно учитывать.</p>
+            <div class="journal-bottom"><span>FDL · База</span><a class="journal-link" href="blog/fdl-coding.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>02 / Кодирование</span><span>≈ 7 мин</span></div>
+            <h2><a href="blog/vo-coding.html">VO Coding BMW: как работает кодирование опций и дооснащение</a></h2>
+            <p>Как работает VO-кодирование BMW: что такое FA и VO, чем это отличается от FDL, почему код опции не заменяет оборудование и как проходит проект после ретрофита.</p>
+            <div class="journal-bottom"><span>VO · База</span><a class="journal-link" href="blog/vo-coding.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>03 / Мультимедиа</span><span>≈ 7 мин</span></div>
+            <h2><a href="blog/carplay-activation.html">Активация CarPlay на BMW: что проверить до подключения телефона</a></h2>
+            <p>Как проверить поддержку Apple CarPlay на BMW, зачем нужна Wi-Fi-антенна, что настроить для проводного и беспроводного подключения и когда нужно оборудование.</p>
+            <div class="journal-bottom"><span>MEDIA · База</span><a class="journal-link" href="blog/carplay-activation.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>04 / Удалённая работа</span><span>≈ 8 мин</span></div>
+            <h2><a href="blog/remote-coding.html">Удалённое кодирование BMW: как проходит сеанс и что подготовить</a></h2>
+            <p>Как проходит удалённое кодирование BMW: что можно делать онлайн, требования к ноутбуку, ENET, питанию и интернету, безопасное подключение и когда нужен перенос.</p>
+            <div class="journal-bottom"><span>REMOTE · Практика</span><a class="journal-link" href="blog/remote-coding.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>05 / Оборудование</span><span>≈ 7 мин</span></div>
+            <h2><a href="blog/enet-connection.html">ENET для BMW: как подключить ноутбук к F- и G-серии</a></h2>
+            <p>Что такое ENET-кабель для BMW, для каких серий он подходит, как настроить сеть и проверить связь, почему ноутбук не видит автомобиль и что проверить заранее.</p>
+            <div class="journal-bottom"><span>ENET · Практика</span><a class="journal-link" href="blog/enet-connection.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>06 / Диагностика</span><span>≈ 8 мин</span></div>
+            <h2><a href="blog/used-bmw-diagnostics.html">Диагностика BMW перед покупкой: что проверить по электронике</a></h2>
+            <p>Что даёт компьютерная диагностика BMW перед покупкой: активные и сохранённые ошибки, моточасы, пробег, версии блоков и следы изменений. Что спросить у продавца.</p>
+            <div class="journal-bottom"><span>CHECK · Практика</span><a class="journal-link" href="blog/used-bmw-diagnostics.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>07 / Диагностика</span><span>≈ 7 мин</span></div>
+            <h2><a href="blog/ista-diagnostics.html">ISTA для диагностики BMW: что показывает и как читать отчёт</a></h2>
+            <p>Что такое ISTA для диагностики BMW, как читать коды и план проверки, чем полезны живые параметры и тесты и почему отчёт ISTA не равен готовому диагнозу.</p>
+            <div class="journal-bottom"><span>ISTA · Практика</span><a class="journal-link" href="blog/ista-diagnostics.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>08 / Электроника</span><span>≈ 8 мин</span></div>
+            <h2><a href="blog/bmw-ecu-programming.html">Программирование блоков BMW: обновление ПО и отличия от чип-тюнинга</a></h2>
+            <p>Программирование блоков BMW: зачем обновляют ПО, как проходит процесс, почему важны питание и совместимость, чем это отличается от кодирования и чип-тюнинга.</p>
+            <div class="journal-bottom"><span>ECU · Продвинутый</span><a class="journal-link" href="blog/bmw-ecu-programming.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>09 / Оборудование и ПО</span><span>≈ 7 мин</span></div>
+            <h2><a href="blog/esys-guide.html">E-Sys для BMW: возможности, режимы и границы применения</a></h2>
+            <p>Что такое E-Sys и какие задачи он решает: FDL- и VO-кодирование, программирование блоков, работа с SVT. Какие данные нужны и почему он не заменяет диагностику.</p>
+            <div class="journal-bottom"><span>E-Sys · База</span><a class="journal-link" href="blog/esys-guide.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
+<article class="journal-card">
+            <div class="journal-meta"><span>10 / Модели</span><span>≈ 8 мин</span></div>
+            <h2><a href="blog/hidden-features-f30.html">Скрытые функции BMW F30: что реально кодируется</a></h2>
+            <p>Какие скрытые функции BMW F30 настраивают кодированием: приборная панель, зеркала, свет, комфорт. Что зависит от комплектации и что требует дооснащения.</p>
+            <div class="journal-bottom"><span>F30 · Модель</span><a class="journal-link" href="blog/hidden-features-f30.html">Читать материал <span aria-hidden="true">↗</span></a></div>
+          </article>
                 </div>
             </div>
         </section>
 
-        <section class="detail-cta" id="consultation">
-            <div class="shell detail-cta-box reveal">
-                <div>
-                    <span class="detail-kicker">Конкретный BMW · конкретная задача</span>
-                    <h2>Не нашли ответ на свой вопрос?</h2>
-                    <p>Пришлите модель, год, последние семь символов VIN и кратко опишите желаемый результат или симптом.</p>
-                    <div class="related-services"><a href="diagnostic.html">Диагностика</a><a href="coding.html">Кодинг</a><a href="carplay.html">CarPlay</a><a href="chiptuning.html">Чип-тюнинг</a><a href="retrofit.html">Ретрофит</a><a href="remote.html">Удалённо</a></div>
+        <section class="detail-section blog-topics" aria-labelledby="topicsTitle">
+            <div class="shell detail-section-grid">
+                <div class="detail-intro reveal"><span class="section-kicker">02 / С чего начать</span><h2 id="topicsTitle">Выберите<br>направление</h2><p>Не уверены, нужна ли прошивка, кодирование или ремонт? Начните с понимания разницы.</p></div>
+                <div class="seo-prose reveal">
+                    <h3>Хочу включить функцию</h3>
+                    <p>Сначала проверьте, есть ли нужное оборудование и параметр. Это задачи <a href="fdl-coding.html">FDL-кодирования</a> или, после дооснащения, <a href="vo-coding.html">VO-кодирования</a>.</p>
+                    <h3>Купил деталь и хочу установить</h3>
+                    <p>Проект начинается с проверки совместимости, а не с заказа детали. Общий порядок описан на странице <a href="retrofit.html">ретрофита BMW</a>.</p>
+                    <h3>Автомобиль работает нестабильно</h3>
+                    <p>Сначала диагностика и устранение причины. Кодирование не должно маскировать существующую неисправность. Смотрите <a href="diagnostic.html">диагностику BMW</a>.</p>
+                    <h3>Хочу больше мощности</h3>
+                    <p>Это отдельное направление — <a href="chiptuning.html">чип-тюнинг</a>, и оно требует проверки состояния двигателя. Обновление заводского ПО к нему не относится.</p>
                 </div>
-                <div class="detail-cta-actions"><a class="button button-primary" href="index.html#form">Оставить заявку <span aria-hidden="true">↗</span></a><a class="button button-ghost" href="https://t.me/NikolayBDC" target="_blank" rel="noopener">Написать в Telegram</a></div>
             </div>
         </section>
     </main>
 
-    <footer class="site-footer"><div class="shell footer-top"><a class="brand" href="index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a><p>Независимый специалист по электронике BMW</p><div><a href="privacy.html">Конфиденциальность</a><a href="https://t.me/NikolayBDC" target="_blank" rel="noopener">Telegram</a></div></div><div class="shell footer-bottom"><span>© <span id="year">2026</span> Bavarian Garage 92</span><span>Не является официальным дилером BMW AG</span></div></footer>
-    <nav class="mobile-actions" aria-label="Быстрые действия"><a href="tel:+79786835691">Позвонить</a><a href="index.html#form">Оставить заявку</a></nav>
+    <footer class="site-footer">
+        <div class="shell footer-top">
+            <a class="brand" href="index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
+            <p>Независимый специалист по электронике BMW</p>
+            <div><a href="privacy.html">Конфиденциальность</a><a href="https://t.me/NikolayBDC" target="_blank" rel="noopener">Telegram</a></div>
+        </div>
+        <nav class="shell footer-directory" aria-label="Направления и материалы">
+            <a href="remote.html">Удалённое кодирование по России</a>
+            <a href="fdl-coding.html">FDL Coding</a>
+            <a href="vo-coding.html">VO Coding</a>
+            <a href="bmw-programming.html">Программирование блоков</a>
+            <a href="diagnostic.html">Диагностика BMW</a>
+            <a href="blog.html">Блог</a>
+        </nav>
+        <div class="shell footer-bottom"><span>© <span id="year">2026</span> Bavarian Garage 92</span><span>Не является официальным дилером BMW AG</span></div>
+    </footer>
+    <nav class="mobile-actions" aria-label="Быстрые действия"><a href="tel:+79786835691">Позвонить</a><a href="index.html#form">Записаться</a></nav>
     <button class="back-top" id="backTop" type="button" aria-label="Наверх">↑</button>
-
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-        "@context": "https://schema.org",
-        "@type": "Blog",
-        "name": "Блог Bavarian Garage 92",
-        "description": "Практические материалы о кодинге и компьютерной диагностике BMW.",
-        "url": "https://bavarian-garage.ru/blog.html",
-        "inLanguage": "ru-RU",
-        "publisher": {
-            "@type": "Organization",
+      "@type": "Blog",
+      "@id": "https://bavarian-garage.ru/blog.html#blog",
+      "name": "Журнал Bavarian Garage 92",
+      "description": "Практические материалы о кодировании, диагностике и электронике BMW.",
+      "url": "https://bavarian-garage.ru/blog.html",
+      "publisher": {
+        "@id": "https://bavarian-garage.ru/#business",
+        "@type": [
+          "AutoRepair",
+          "Organization"
+        ],
+        "name": "Bavarian Garage 92",
+        "url": "https://bavarian-garage.ru/"
+      },
+      "inLanguage": "ru-RU",
+      "blogPost": [
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/fdl-coding.html#post",
+          "headline": "FDL Coding BMW: что это и как проходит настройка функций",
+          "url": "https://bavarian-garage.ru/blog/fdl-coding.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
+          }
         },
-        "blogPost": [
-            {
-                "@type": "BlogPosting",
-                "headline": "Кодинг BMW: четыре проверки до изменения настроек",
-                "url": "https://bavarian-garage.ru/blog.html#coding-guide",
-                "dateModified": "2026-08-03",
-                "inLanguage": "ru-RU"
-            },
-            {
-                "@type": "BlogPosting",
-                "headline": "Покупка BMW с пробегом: что даёт электронная диагностика",
-                "url": "https://bavarian-garage.ru/blog.html#diagnostic-guide",
-                "dateModified": "2026-08-03",
-                "inLanguage": "ru-RU"
-            }
-        ]
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/vo-coding.html#post",
+          "headline": "VO Coding BMW: как работает кодирование опций и дооснащение",
+          "url": "https://bavarian-garage.ru/blog/vo-coding.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/carplay-activation.html#post",
+          "headline": "Активация CarPlay на BMW: что проверить до подключения телефона",
+          "url": "https://bavarian-garage.ru/blog/carplay-activation.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/remote-coding.html#post",
+          "headline": "Удалённое кодирование BMW: как проходит сеанс и что подготовить",
+          "url": "https://bavarian-garage.ru/blog/remote-coding.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/enet-connection.html#post",
+          "headline": "ENET для BMW: как подключить ноутбук к F- и G-серии",
+          "url": "https://bavarian-garage.ru/blog/enet-connection.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/used-bmw-diagnostics.html#post",
+          "headline": "Диагностика BMW перед покупкой: что проверить по электронике",
+          "url": "https://bavarian-garage.ru/blog/used-bmw-diagnostics.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/ista-diagnostics.html#post",
+          "headline": "ISTA для диагностики BMW: что показывает и как читать отчёт",
+          "url": "https://bavarian-garage.ru/blog/ista-diagnostics.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/bmw-ecu-programming.html#post",
+          "headline": "Программирование блоков BMW: обновление ПО и отличия от чип-тюнинга",
+          "url": "https://bavarian-garage.ru/blog/bmw-ecu-programming.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/esys-guide.html#post",
+          "headline": "E-Sys для BMW: возможности, режимы и границы применения",
+          "url": "https://bavarian-garage.ru/blog/esys-guide.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://bavarian-garage.ru/blog/hidden-features-f30.html#post",
+          "headline": "Скрытые функции BMW F30: что реально кодируется",
+          "url": "https://bavarian-garage.ru/blog/hidden-features-f30.html",
+          "datePublished": "2026-12-19",
+          "dateModified": "2026-12-19",
+          "author": {
+            "@id": "https://bavarian-garage.ru/#business",
+            "@type": [
+              "AutoRepair",
+              "Organization"
+            ],
+            "name": "Bavarian Garage 92",
+            "url": "https://bavarian-garage.ru/"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://bavarian-garage.ru/blog.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://bavarian-garage.ru/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Блог",
+          "item": "https://bavarian-garage.ru/blog.html"
+        }
+      ]
     }
+  ]
+}
     </script>
+    <script src="assets/analytics-config.js" defer></script>
+    <script src="assets/analytics.js" defer></script>
     <script src="assets/site.js" defer></script>
 </body>
 </html>

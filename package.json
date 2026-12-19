@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-static.mjs"
+    "seo:generate": "node scripts/seo/generate.mjs",
+    "build": "node scripts/build-static.mjs",
+    "check:static": "node scripts/check-static.mjs",
+    "check:worker": "node scripts/check-worker.mjs",
+    "check": "npm run check:static && npm run check:worker"
   }
 }

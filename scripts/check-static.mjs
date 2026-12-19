@@ -1,0 +1,137 @@
+import { access, readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const failures = [];
+const fail = (file, message) => failures.push(`${file}: ${message}`);
+const exists = async target => {
+  try { await access(target); return true; } catch { return false; }
+};
+
+const blogFiles = (await readdir(path.join(root, "blog")))
+  .filter(name => name.endsWith(".html"))
+  .sort()
+  .map(name => `blog/${name}`);
+const htmlFiles = [
+  "index.html", "diagnostic.html", "coding.html", "carplay.html", "chiptuning.html",
+  "retrofit.html", "remote.html", "fdl-coding.html", "vo-coding.html", "bmw-programming.html",
+  "blog.html", "privacy.html", "404.html", ...blogFiles
+];
+const pageData = new Map();
+for (const file of htmlFiles) {
+  try {
+    pageData.set(file, await readFile(path.join(root, file), "utf8"));
+  } catch {
+    fail(file, "required page missing");
+  }
+}
+if (pageData.size !== htmlFiles.length) { console.error(failures.join("\n")); process.exit(1); }
+
+let linkCount = 0;
+let anchorCount = 0;
+for (const [file, html] of pageData) {
+  const ids = new Set();
+  for (const match of html.matchAll(/\sid="([^"]+)"/g)) {
+    if (ids.has(match[1])) fail(file, `duplicate id="${match[1]}"`);
+    ids.add(match[1]);
+  }
+  if ((html.match(/<h1\b/g) || []).length !== 1) fail(file, "expected exactly one h1");
+
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  for (const [, attrs, body] of scripts) {
+    if (/\bsrc\s*=/.test(attrs)) continue;
+    if (/type="application\/ld\+json"/.test(attrs)) {
+      try { JSON.parse(body); } catch { fail(file, "invalid JSON-LD"); }
+      continue;
+    }
+    if (body.trim()) fail(file, "executable inline script found");
+  }
+  if (/<style\b/i.test(html)) fail(file, "inline style block found");
+  if (/<[a-z][^>]*\sstyle\s*=/i.test(html)) fail(file, "inline style attribute found");
+  if (/<[a-z][^>]*\son[a-z]+\s*=/i.test(html)) fail(file, "inline event handler found");
+
+  for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
+    if (!/\balt\s*=/.test(tag)) fail(file, `img without alt: ${tag.slice(0, 80)}`);
+  }
+
+  for (const [, list] of html.matchAll(/\saria-(?:controls|labelledby|describedby)="([^"]+)"/g)) {
+    for (const id of list.trim().split(/\s+/)) if (id && !ids.has(id)) fail(file, `aria reference target missing: ${id}`);
+  }
+
+  for (const match of html.matchAll(/<(?:a|link|script|img)\b[^>]*\b(?:href|src)="([^"]+)"/gi)) {
+    const raw = match[1];
+    if (/^(?:https?:|mailto:|tel:|data:|\/\/)/i.test(raw)) continue;
+    if (raw.startsWith("#")) {
+      if (raw.length > 1 && !ids.has(decodeURIComponent(raw.slice(1)))) fail(file, `missing anchor target ${raw}`);
+      continue;
+    }
+    linkCount++;
+    const [pathname, fragment = ""] = raw.split("#");
+    const clean = pathname.split("?")[0];
+    let target = clean.startsWith("/") ? path.join(root, clean.slice(1)) : path.resolve(root, path.dirname(file), clean);
+    if (clean === "/" || /\/$/.test(clean)) target = path.join(target, "index.html");
+    if (!(await exists(target))) {
+      fail(file, `missing local reference ${raw}`);
+      continue;
+    }
+    if (fragment && target.endsWith(".html")) {
+      const targetHtml = pageData.get(path.relative(root, target).split(path.sep).join("/"));
+      if (targetHtml && !targetHtml.includes(`id="${decodeURIComponent(fragment)}"`)) fail(file, `missing cross-page anchor ${raw}`);
+    }
+  }
+
+  for (const match of html.matchAll(/href="https:\/\/bavarian-garage\.ru([^"#]*)(?:#([^"]+))?"/g)) {
+    const [, pathname, fragment] = match;
+    anchorCount++;
+    if (!pathname || pathname === "/" || pathname.endsWith("/")) continue;
+    if (!htmlFiles.includes(pathname.slice(1))) fail(file, `canonical URL points to unknown page ${pathname}`);
+    if (fragment) {
+      const targetHtml = pageData.get(pathname.slice(1));
+      if (targetHtml && !targetHtml.includes(`id="${fragment}"`)) fail(file, `canonical fragment missing ${match[0]}`);
+    }
+  }
+}
+
+for (const file of ["index.html", "blog.html", "privacy.html", "404.html"]) {
+  const html = pageData.get(file);
+  if (!html) { fail(file, "required page missing"); continue; }
+  if (file === "404.html" && /<base\b|<script src="(?!\/assets\/)/.test(html)) fail(file, "404 must use root-relative assets without base");
+  if (file !== "404.html" && !/<script src="assets\/boot\.js"><\/script>/.test(html)) fail(file, "boot script not externalized");
+}
+
+const worker = await readFile(path.join(root, "worker", "index.js"), "utf8");
+if (/'unsafe-inline'|'unsafe-eval'/.test(worker)) fail("worker/index.js", "unsafe CSP source found");
+for (const directive of [
+  "script-src 'self' https://mc.yandex.ru https://www.googletagmanager.com https://*.google-analytics.com",
+  "connect-src 'self' https://formspree.io https://mc.yandex.ru",
+  "style-src 'self' https://fonts.googleapis.com",
+  "Strict-Transport-Security",
+  "Cross-Origin-Resource-Policy"
+]) {
+  if (!worker.includes(directive)) fail("worker/index.js", `missing security policy: ${directive}`);
+}
+
+for (const [file, html] of pageData) {
+  if (!/\bsrc="(?:\.\.\/|\/)?assets\/analytics-config\.js"/.test(html)) {
+    fail(file, "analytics config script missing");
+  }
+  if (!/\bsrc="(?:\.\.\/|\/)?assets\/analytics\.js"/.test(html)) {
+    fail(file, "analytics loader missing");
+  }
+}
+
+const analyticsConfig = await readFile(path.join(root, "assets", "analytics-config.js"), "utf8");
+if (!/yandexMetricaId:\s*("[^"]*"|'[^']*')/.test(analyticsConfig) || !/googleAnalyticsId:\s*("[^"]*"|'[^']*')/.test(analyticsConfig)) {
+  fail("assets/analytics-config.js", "analytics ID settings are missing");
+}
+
+for (const script of ["scripts/build-static.mjs", "scripts/check-static.mjs", "scripts/check-worker.mjs"]) {
+  if (!(await exists(path.join(root, script)))) fail(script, "maintenance script missing");
+}
+
+if (failures.length) {
+  console.error(failures.join("\n"));
+  process.exit(1);
+}
+console.log(`Static checks passed: ${htmlFiles.length} HTML files, ${linkCount} local references, ${anchorCount} production links, strict CSP and externalized scripts`);
