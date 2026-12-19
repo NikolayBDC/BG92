@@ -12,7 +12,10 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".webp": "image/webp",
   ".png": "image/png",
-  ".ico": "image/x-icon"
+  ".ico": "image/x-icon",
+  ".jpg": "image/jpeg",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8"
 };
 
 const env = {
@@ -61,7 +64,7 @@ for (const origin of ["wss://mc.yandex.ru", "wss://mc.yandex.md"]) {
 }
 check(cspDirectives["frame-src"]?.includes("https://yandex.ru"), "Yandex map frames are not allowed");
 check(!cspDirectives["frame-ancestors"] || cspDirectives["frame-ancestors"] === "'none'", "site framing protection changed");
-check(home.headers.get("Cache-Control") === "no-cache", "HTML is not no-cache");
+check(home.headers.get("Cache-Control") === "no-cache, no-transform", "HTML caching policy changed");
 check(home.headers.get("X-Content-Type-Options") === "nosniff", "nosniff missing");
 check(home.headers.get("X-Frame-Options") === "DENY", "frame protection missing");
 check(home.headers.get("Strict-Transport-Security") === "max-age=31536000", "HSTS missing");
@@ -76,12 +79,27 @@ const redirected = await request("https://www.bavarian-garage.ru/coding.html?ser
 check(redirected.status === 308, "www redirect is not 308");
 check(redirected.headers.get("Location") === "https://bavarian-garage.ru/coding.html?service=diagnostic", "www redirect target is wrong");
 
+for (const [source, target] of [
+  ["http://bavarian-garage.ru/coding.html?service=diagnostic&utm_source=test", "https://bavarian-garage.ru/coding.html?service=diagnostic&utm_source=test"],
+  ["http://www.bavarian-garage.ru/coding.html?service=diagnostic", "https://bavarian-garage.ru/coding.html?service=diagnostic"],
+  ["http://bavarian-garage.ru/", "https://bavarian-garage.ru/"]
+]) {
+  const response = await request(source);
+  check(response.status === 308, `HTTPS/www redirect for ${source} is not 308`);
+  check(response.headers.get("Location") === target, `HTTPS/www redirect target is wrong for ${source}`);
+}
+
+const rss = await request("https://bavarian-garage.ru/rss.xml");
+check(rss.status === 200, "RSS is not served");
+check((rss.headers.get("Content-Type") || "").startsWith("application/xml"), "RSS content type is not application/xml");
+check((await rss.text()).includes("<rss version=\"2.0\""), "RSS body is not RSS 2.0");
+
 const missing = await request("https://bavarian-garage.ru/no-such/deep/path");
 const missingBody = await missing.text();
 check(missing.status === 404, "unknown deep path does not return 404");
 check(missingBody.includes("Такой страницы нет"), "unknown path does not use branded 404");
 check((missing.headers.get("Content-Security-Policy") || "").includes("default-src 'self'"), "404 lacks CSP");
-check(missing.headers.get("Cache-Control") === "no-cache", "404 is not no-cache");
+check(missing.headers.get("Cache-Control") === "no-cache, no-transform", "404 caching policy changed");
 
 const head = await request("https://bavarian-garage.ru/index.html", { method: "HEAD" });
 check(head.status === 200, "HEAD status is not 200");

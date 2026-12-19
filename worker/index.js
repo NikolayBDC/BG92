@@ -25,6 +25,9 @@ const securityHeaders = {
   "X-Frame-Options": "DENY"
 };
 
+const canonicalOrigin = "https://bavarian-garage.ru";
+const productionHosts = new Set(["bavarian-garage.ru", "www.bavarian-garage.ru"]);
+
 function secureResponse(response, pathname) {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
@@ -32,7 +35,8 @@ function secureResponse(response, pathname) {
   if (pathname.startsWith("/assets/")) {
     headers.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   } else if ((headers.get("Content-Type") || "").includes("text/html")) {
-    headers.set("Cache-Control", "no-cache");
+    // no-transform opts HTML out of Cloudflare RUM beacon injection, keeping the strict CSP intact.
+    headers.set("Cache-Control", "no-cache, no-transform");
   }
 
   return new Response(response.body, {
@@ -46,8 +50,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.hostname === "www.bavarian-garage.ru") {
+    if (productionHosts.has(url.hostname) && (url.protocol !== "https:" || url.hostname === "www.bavarian-garage.ru")) {
       url.hostname = "bavarian-garage.ru";
+      url.protocol = "https:";
+      url.port = "";
+      if (url.origin !== canonicalOrigin) throw new Error("Canonical redirect origin mismatch");
       return Response.redirect(url.toString(), 308);
     }
 

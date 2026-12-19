@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Журнал Bavarian Garage 92</title>
+    <link>https://bavarian-garage.ru/blog.html</link>
+    <atom:link href="https://bavarian-garage.ru/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Кодирование, диагностика и электроника BMW.</description>
+    <language>ru-RU</language>
+    <item>
+      <title>FDL Coding BMW: что это и как проходит настройка функций</title>
+      <link>https://bavarian-garage.ru/blog/fdl-coding.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/fdl-coding.html</guid>
+      <description>Что такое FDL-кодирование BMW, чем оно отличается от VO и прошивки, какие функции настраивают, как проходит работа по VIN и какие ограничения важно учитывать.</description>
+      <category>Кодирование</category>
+    </item>
+    <item>
+      <title>VO Coding BMW: как работает кодирование опций и дооснащение</title>
+      <link>https://bavarian-garage.ru/blog/vo-coding.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/vo-coding.html</guid>
+      <description>Как работает VO-кодирование BMW: что такое FA и VO, чем это отличается от FDL, почему код опции не заменяет оборудование и как проходит проект после ретрофита.</description>
+      <category>Кодирование</category>
+    </item>
+    <item>
+      <title>Активация CarPlay на BMW: что проверить до подключения телефона</title>
+      <link>https://bavarian-garage.ru/blog/carplay-activation.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/carplay-activation.html</guid>
+      <description>Как проверить поддержку Apple CarPlay на BMW, зачем нужна Wi-Fi-антенна, что настроить для проводного и беспроводного подключения и когда нужно оборудование.</description>
+      <category>Мультимедиа</category>
+    </item>
+    <item>
+      <title>Удалённое кодирование BMW: как проходит сеанс и что подготовить</title>
+      <link>https://bavarian-garage.ru/blog/remote-coding.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/remote-coding.html</guid>
+      <description>Как проходит удалённое кодирование BMW: что можно делать онлайн, требования к ноутбуку, ENET, питанию и интернету, безопасное подключение и когда нужен перенос.</description>
+      <category>Удалённая работа</category>
+    </item>
+    <item>
+      <title>ENET для BMW: как подключить ноутбук к F- и G-серии</title>
+      <link>https://bavarian-garage.ru/blog/enet-connection.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/enet-connection.html</guid>
+      <description>Что такое ENET-кабель для BMW, для каких серий он подходит, как настроить сеть и проверить связь, почему ноутбук не видит автомобиль и что проверить заранее.</description>
+      <category>Оборудование</category>
+    </item>
+    <item>
+      <title>Диагностика BMW перед покупкой: что проверить по электронике</title>
+      <link>https://bavarian-garage.ru/blog/used-bmw-diagnostics.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/used-bmw-diagnostics.html</guid>
+      <description>Что даёт компьютерная диагностика BMW перед покупкой: активные и сохранённые ошибки, моточасы, пробег, версии блоков и следы изменений. Что спросить у продавца.</description>
+      <category>Диагностика</category>
+    </item>
+    <item>
+      <title>ISTA для диагностики BMW: что показывает и как читать отчёт</title>
+      <link>https://bavarian-garage.ru/blog/ista-diagnostics.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/ista-diagnostics.html</guid>
+      <description>Что такое ISTA для диагностики BMW, как читать коды и план проверки, чем полезны живые параметры и тесты и почему отчёт ISTA не равен готовому диагнозу.</description>
+      <category>Диагностика</category>
+    </item>
+    <item>
+      <title>Программирование блоков BMW: обновление ПО и отличия от чип-тюнинга</title>
+      <link>https://bavarian-garage.ru/blog/bmw-ecu-programming.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/bmw-ecu-programming.html</guid>
+      <description>Программирование блоков BMW: зачем обновляют ПО, как проходит процесс, почему важны питание и совместимость, чем это отличается от кодирования и чип-тюнинга.</description>
+      <category>Электроника</category>
+    </item>
+    <item>
+      <title>E-Sys для BMW: возможности, режимы и границы применения</title>
+      <link>https://bavarian-garage.ru/blog/esys-guide.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/esys-guide.html</guid>
+      <description>Что такое E-Sys и какие задачи он решает: FDL- и VO-кодирование, программирование блоков, работа с SVT. Какие данные нужны и почему он не заменяет диагностику.</description>
+      <category>Оборудование и ПО</category>
+    </item>
+    <item>
+      <title>Скрытые функции BMW F30: что реально кодируется</title>
+      <link>https://bavarian-garage.ru/blog/hidden-features-f30.html</link>
+      <guid isPermaLink="true">https://bavarian-garage.ru/blog/hidden-features-f30.html</guid>
+      <description>Какие скрытые функции BMW F30 настраивают кодированием: приборная панель, зеркала, свет, комфорт. Что зависит от комплектации и что требует дооснащения.</description>
+      <category>Модели</category>
+    </item>
+  </channel>
+</rss>
