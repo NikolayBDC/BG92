@@ -1,6 +1,6 @@
 # Bavarian Garage 92
 
-Статический сайт автосервиса BMW в Севастополе с федеральным направлением удалённого кодирования и программирования. Исходный архив — `BG92-main.zip`; проект прошёл две фазы модернизации и технический аудит 19.12.2026. Сторонних npm-зависимостей нет.
+Статический сайт автосервиса BMW в Севастополе с федеральным направлением удалённого кодирования и программирования. Исходный архив — `BG92-main.zip`; проект прошёл две фазы модернизации, технический аудит и миграцию публикации на Cloudflare Worker 19–20.12.2026. Сторонних npm-зависимостей нет.
 
 ## Что внутри
 
@@ -10,9 +10,9 @@
 - `assets/` — стили, изображения и скрипты: `site.css`, `inner.css`, `seo.css`, `site.js`, `analytics.js`, `analytics-config.js`, `boot.js`, `hero-garage.webp`, `og.jpg`.
 - `scripts/seo/*.mjs` — данные услуг/статей, шаблоны и генератор страниц, RSS и sitemap.
 - `scripts/build-static.mjs` — сборка в `dist/`; `scripts/check-static.mjs`, `scripts/check-worker.mjs` — проверки.
-- `worker/index.js` — Cloudflare Worker: CSP и заголовки безопасности, редирект www, кеш, брендированная 404.
-- `wrangler.jsonc` — конфигурация Worker `bg92` и Static Assets (`dist/client`, привязка `ASSETS`, `run_worker_first: true`). Маршрутов и Custom Domains в конфигурации нет: Worker доступен на `workers.dev`, но не обслуживает основной домен. Фактическая схема публикации и расхождения описаны в [BG92_SYSTEM_AUDIT.md](BG92_SYSTEM_AUDIT.md).
-- `docs/` — `AUDIT_REPORT.md` (актуальный аудит и итоги), `seo/` (SEO-документация предыдущей фазы). Не путать исторические оценки `seo/TEST_REPORT.md` с результатами аудита 19.12.2026.
+- `worker/index.js` — Cloudflare Worker: CSP и заголовки безопасности, HTTPS-редиректы apex/www, корневой rewrite, однократное gzip-сжатие HTML, кеш и брендированная 404.
+- `wrangler.jsonc` — конфигурация Worker `bg92` и Static Assets (`dist/client`, привязка `ASSETS`, `run_worker_first: true`, `html_handling: "none"`). Custom Domains apex и `www` привязаны на стороне Cloudflare; DNS-записи и настройки зоны не изменялись. Актуальная схема и доказательства — [итоговый отчёт](docs/cloudflare-migration/09_FINAL_REPORT.md).
+- `docs/` — `cloudflare-migration/` (актуальный комплект из девяти документов), `AUDIT_REPORT.md` (исторический аудит до миграции), `seo/` (документация предыдущей фазы).
 - `dist/` — результат сборки, вручную не редактировать.
 
 ## Сборка и проверки
@@ -44,20 +44,29 @@ python -m http.server 8787 --bind 127.0.0.1 --directory dist/client
 5. Форма отправляет данные на существующий Formspree endpoint `https://formspree.io/f/xdaqqnlz`. Валидация: телефон — 10–30 допустимых символов, VIN — 17 латинских букв/цифр без I, O, Q (или пусто). Двойное нажатие блокируется, таймаут 15 с, ошибки показывают телефон. Реальная тестовая заявка в ходе аудита не отправлялась — проверьте доставку и уведомления после деплоя.
 6. Политика конфиденциальности обновлена: указан фактически подключённый счётчик Метрики и Вебвизор, описывается исключение содержимого формы из записи. Перед публикацией владельцу стоит проверить реквизиты оператора.
 
-## Развёртывание
+## Развёртывание и проверка
 
-Фактическая схема проверена 19.12.2026 и отличается от предполагавшейся ранее:
+Проверенная схема на 20.12.2026:
 
-- `https://bavarian-garage.ru/` обслуживается **GitHub Pages** из ветки `main` (legacy build, каталог `/`, `CNAME`). GitHub Actions `pages-build-deployment` собирает сайт после push; последняя успешная сборка соответствовала `HEAD`. На домене отвечает `Server: GitHub.com` и **нет CSP и остальных заголовков Worker**.
-- **Cloudflare Worker `bg92`** развёрнут и доступен на `https://bg92.nikolai040206.workers.dev/`: там есть строгий CSP, HSTS, `nosniff`, `X-Frame-Options: DENY`, `no-cache` для HTML и брендированная 404. В `wrangler.jsonc` нет маршрутов или Custom Domains, поэтому этот Worker не обслуживает `bavarian-garage.ru`.
-- В репозитории нет workflow Cloudflare. В Cloudflare видны развёртывания Worker после push, но автоматический триггер GitHub→Cloudflare по локальным данным не подтверждается. Ручной `wrangler deploy` без необходимости не запускайте.
-- Изменение DNS, маршрутов Worker или Custom Domains требует отдельного согласия владельца. Переключение основного домена на Worker — незавершённая задача; подробности, улики и рекомендации — в [BG92_SYSTEM_AUDIT.md](BG92_SYSTEM_AUDIT.md).
-
-При публикации проверяйте оба контура: основной домен (сейчас GitHub Pages) и `workers.dev` (Worker). Проверьте `sitemap.xml`, `robots.txt`, HTTPS и HTTP, `www`, 404, CSP, ассеты, карту по нажатию, события Метрики/Вебвизора без данных формы и тестовую заявку Formspree. Для локального Worker-preview действуют строгий CSP и кеш из `worker/index.js`.
+- Публичный DNS apex и `www` указывает на Cloudflare, и основной домен обслуживает **Worker `bg92`**. HTTPS apex отвечает `200`; HTTP apex, HTTP `www` и HTTPS `www` отдают `308` на `https://bavarian-garage.ru/`.
+- `npm run build && npm run check` собирает и локально проверяет сайт. Публикация production-версии в этом цикле выполнена `npx wrangler deploy`; после деплоя обязательна `npm run verify:production -- --output production-verification.json`.
+- Production-проверка также запускается GitHub Actions `.github/workflows/verify.yml`. Дождитесь успешного job и проверьте артефакт `production-verification`: 22 HTML, 13 ассетов, 6 редиректов, RSS, 404. CI использует независимую сеть и подходит для проверки полной передачи крупных файлов.
+- **GitHub Pages пока намеренно оставлен включённым** как резерв для старых DNS-кэшей. Не отключайте его до завершения 24–72-часового наблюдения; этот шаг в рамках технической миграции ещё не выполнялся.
+- Wrangler OAuth не имеет прав читать DNS-записи и настройки зоны. DNS, SSL, маршруты и Custom Domains в этом цикле не изменялись. Откат и мониторинг описаны в [08_ROLLBACK_AND_MONITORING.md](docs/cloudflare-migration/08_ROLLBACK_AND_MONITORING.md).
+- При локальной проверке из сети с обрывами крупных файлов учитывайте: зависание WebP/JPEG около 20–23 КБ не доказывает дефект Worker, если независимый CI подтверждает SHA-256. Состояние работ — **частично готово** до окончания наблюдения и проверки реальной заявки/аналитики владельцем.
 
 ## Документация
 
 - [Аудит и итоги технической модернизации](docs/AUDIT_REPORT.md)
+- [Итоговый отчёт о миграции Cloudflare](docs/cloudflare-migration/09_FINAL_REPORT.md)
+- [Инвентаризация инфраструктуры](docs/cloudflare-migration/01_INFRASTRUCTURE_INVENTORY.md)
+- [Диагностика исходного состояния](docs/cloudflare-migration/02_BASELINE_DIAGNOSTICS.md)
+- [Журнал реализации](docs/cloudflare-migration/03_IMPLEMENTATION_LOG.md)
+- [Проверка production](docs/cloudflare-migration/04_PRODUCTION_VERIFICATION.md)
+- [Маршрутизация и URL](docs/cloudflare-migration/05_FUNCTIONAL_ROUTING_URLS.md)
+- [Формы, аналитика и карты](docs/cloudflare-migration/06_FORMS_ANALYTICS_MAPS.md)
+- [Производительность и ограничения](docs/cloudflare-migration/07_PERFORMANCE_AND_LIMITATIONS.md)
+- [Откат и мониторинг](docs/cloudflare-migration/08_ROLLBACK_AND_MONITORING.md)
 - [Системный аудит инфраструктуры и публикации](BG92_SYSTEM_AUDIT.md)
 - [SEO-аудит и семантика предыдущей фазы](docs/seo/SEO_AUDIT.md)
 - [Семантическое ядро](docs/seo/SEMANTIC_CORE.md)
