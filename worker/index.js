@@ -52,10 +52,25 @@ async function gzipResponse(response) {
   headers.delete("ETag");
   headers.set("Content-Encoding", "gzip");
   headers.append("Vary", "Accept-Encoding");
-  return new Response(response.body.pipeThrough(new CompressionStream("gzip")), {
+  const body = new Uint8Array(await response.arrayBuffer());
+  // ASSETS can return pre-compressed HTML without exposing Content-Encoding.
+  // Preserve that single gzip layer instead of compressing the bytes again.
+  if (body.length >= 2 && body[0] === 0x1f && body[1] === 0x8b) {
+    return new Response(body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+      encodeBody: "manual"
+    });
+  }
+  const compressed = new Uint8Array(await new Response(
+    new Blob([body]).stream().pipeThrough(new CompressionStream("gzip"))
+  ).arrayBuffer());
+  return new Response(compressed, {
     status: response.status,
     statusText: response.statusText,
-    headers
+    headers,
+    encodeBody: "manual"
   });
 }
 
@@ -71,12 +86,18 @@ export default {
       return Response.redirect(url.toString(), 308);
     }
 
-    let response = await env.ASSETS.fetch(request);
+    // Static assets compress according to this header. Ask for identity so
+    // the Worker can apply compression once, after securing the response.
+    const assetHeaders = new Headers(request.headers);
+    assetHeaders.set("Accept-Encoding", "identity");
+    const assetUrl = new URL(request.url);
+    if (assetUrl.pathname === "/") assetUrl.pathname = "/index.html";
+    let response = await env.ASSETS.fetch(new Request(assetUrl, { method: request.method, headers: assetHeaders }));
 
     if (request.method === "GET" && response.status === 404 && url.pathname !== "/404.html") {
       const fallbackRequest = new Request(new URL("/404.html", request.url), {
         method: "GET",
-        headers: request.headers
+        headers: assetHeaders
       });
       const fallback = await env.ASSETS.fetch(fallbackRequest);
       response = new Response(fallback.body, {
