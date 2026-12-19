@@ -46,6 +46,19 @@ function secureResponse(response, pathname) {
   });
 }
 
+async function gzipResponse(response) {
+  const headers = new Headers(response.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Content-Encoding", "gzip");
+  headers.append("Vary", "Accept-Encoding");
+  return new Response(response.body.pipeThrough(new CompressionStream("gzip")), {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -73,6 +86,12 @@ export default {
       });
     }
 
-    return secureResponse(response, url.pathname);
+    const secured = secureResponse(response, url.pathname);
+    const isHtml = (secured.headers.get("Content-Type") || "").toLowerCase().includes("text/html");
+    const acceptsGzip = /\bgzip\b/i.test(request.headers.get("Accept-Encoding") || "");
+    if (request.method === "GET" && isHtml && acceptsGzip && secured.body && !secured.headers.has("Content-Encoding")) {
+      return gzipResponse(secured);
+    }
+    return secured;
   }
 };

@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
-import http from "node:http";
-import https from "node:https";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
 
@@ -10,8 +11,13 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const distRoot = path.join(repoRoot, "dist", "client");
 const origin = "https://bavarian-garage.ru";
 const edgeIp = process.env.BG92_EDGE_IP?.trim();
+const assetTimeout = Number(process.env.BG92_ASSET_TIMEOUT_MS || 180000);
 const outputIndex = process.argv.indexOf("--output");
 const outputPath = outputIndex >= 0 ? process.argv[outputIndex + 1] : null;
+const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
+const headerDirectory = mkdtempSync(path.join(tmpdir(), "bg92-verify-"));
+let headerSequence = 0;
+process.on("exit", () => rmSync(headerDirectory, { recursive: true, force: true }));
 const failures = [];
 const report = {
   checkedAt: new Date().toISOString(),
@@ -51,52 +57,65 @@ function decode(buffer, encoding) {
   throw new Error(`unsupported content encoding ${encoding}`);
 }
 
-function request(url, { headers = {}, method = "GET", timeout = 30000 } = {}) {
+function requestOnce(url, { headers = {}, method = "GET", timeout = 30000 } = {}) {
   const target = new URL(url);
-  const transport = target.protocol === "http:" ? http : https;
-  const family = target.hostname.includes(":") || edgeIp?.includes(":") ? 6 : 4;
-  return new Promise((resolve, reject) => {
-    const started = performance.now();
-    const options = {
-      method,
-      headers: {
-        "user-agent": "BG92-production-verifier/1.0",
-        "accept-encoding": "gzip, deflate, br",
-        ...headers
-      },
-      timeout
-    };
-    if (edgeIp) {
-      options.lookup = (hostname, lookupOptions, callback) => {
-        if (lookupOptions?.all) callback(null, [{ address: edgeIp, family }]);
-        else callback(null, edgeIp, family);
-      };
+  const started = performance.now();
+  const headerPath = path.join(headerDirectory, `headers-${++headerSequence}.txt`);
+  const args = [
+    "-sS", "--max-time", String(Math.max(1, Math.ceil(timeout / 1000))),
+    "--max-redirs", "0", "-X", method, "-D", headerPath,
+    "-H", "User-Agent: BG92-production-verifier/1.0",
+    "-H", "Accept-Encoding: gzip, deflate, br"
+  ];
+  if (edgeIp) {
+    for (const host of ["bavarian-garage.ru", "www.bavarian-garage.ru"]) {
+      for (const port of [443, 80]) args.push("--resolve", `${host}:${port}:${edgeIp}`);
     }
-    const req = transport.request(target, options, res => {
-      const chunks = [];
-      res.on("data", chunk => chunks.push(chunk));
-      res.on("end", () => {
-        try {
-          const wire = Buffer.concat(chunks);
-          const encoding = header(res.headers, "content-encoding").toLowerCase();
-          resolve({
-            status: res.statusCode,
-            headers: res.headers,
-            body: decode(wire, encoding),
-            wireBytes: wire.length,
-            encoding,
-            durationMs: Math.round(performance.now() - started)
-          });
-        } catch (error) {
-          reject(error);
-        }
-      });
-      res.on("error", reject);
-    });
-    req.on("timeout", () => req.destroy(new Error(`request timed out: ${url}`)));
-    req.on("error", reject);
-    req.end();
-  });
+  }
+  for (const [name, value] of Object.entries(headers)) args.push("-H", `${name}: ${value}`);
+  args.push(url);
+  const result = spawnSync(curlBin, args, { encoding: null, maxBuffer: 32 * 1024 * 1024 });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`curl exit ${result.status}: ${String(result.stderr || "").trim()}`);
+  const blocks = readFileSync(headerPath, "utf8").split(/\r?\n\r?\n/)
+    .map(block => block.trim()).filter(block => /^HTTP\/\S+\s+\d+/.test(block));
+  const lines = blocks.at(-1)?.split(/\r?\n/) || [];
+  const status = Number(lines.shift()?.match(/^HTTP\/\S+\s+(\d+)/)?.[1]);
+  if (!status) throw new Error(`no HTTP status line for ${url}`);
+  const responseHeaders = {};
+  let activeHeader = null;
+  for (const line of lines) {
+    if (/^[\t ]/.test(line) && activeHeader) {
+      responseHeaders[activeHeader] = `${responseHeaders[activeHeader]} ${line.trim()}`;
+    } else {
+      const colon = line.indexOf(":");
+      if (colon <= 0) continue;
+      activeHeader = line.slice(0, colon).trim().toLowerCase();
+      responseHeaders[activeHeader] = line.slice(colon + 1).trim();
+    }
+  }
+  const wire = result.stdout || Buffer.alloc(0);
+  const encoding = header(responseHeaders, "content-encoding").toLowerCase();
+  return {
+    status,
+    headers: responseHeaders,
+    body: decode(wire, encoding),
+    wireBytes: wire.length,
+    encoding,
+    durationMs: Math.round(performance.now() - started)
+  };
+}
+
+async function request(url, options = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await requestOnce(url, options);
+      if (![429, 500, 502, 503, 504].includes(response.status) || attempt >= 4) return response;
+    } catch (error) {
+      if (attempt >= 4) throw new Error(`${url}: ${error.message}`);
+    }
+    await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+  }
 }
 
 async function follow(url, headers = {}) {
@@ -173,7 +192,7 @@ const assetPaths = [
 for (const urlPath of assetPaths) {
   const url = `${origin}${urlPath}`;
   const localBody = await readFile(path.join(distRoot, urlPath.slice(1)));
-  const response = await request(url);
+  const response = await request(url, { timeout: assetTimeout });
   const sameHash = sha256(response.body) === sha256(localBody);
   check(response.status === 200, `${urlPath}: HTTP ${response.status}`);
   check(sameHash, `${urlPath}: content hash differs from the built file`);

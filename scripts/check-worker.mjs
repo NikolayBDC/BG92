@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import worker from "../dist/server/index.js";
 
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "client");
@@ -70,6 +71,14 @@ check(home.headers.get("X-Frame-Options") === "DENY", "frame protection missing"
 check(home.headers.get("Strict-Transport-Security") === "max-age=31536000", "HSTS missing");
 check(home.headers.get("Cross-Origin-Resource-Policy") === "same-origin", "CORP missing");
 
+const compressedHome = await request("https://bavarian-garage.ru/index.html", { headers: { "Accept-Encoding": "gzip" } });
+check(compressedHome.status === 200, "gzip home status is not 200");
+check(compressedHome.headers.get("Content-Encoding") === "gzip", "gzip HTML is not encoded");
+check(compressedHome.headers.get("Vary")?.toLowerCase().includes("accept-encoding"), "gzip HTML lacks Vary: Accept-Encoding");
+check(compressedHome.headers.get("Cache-Control") === "no-cache, no-transform", "gzip HTML caching policy changed");
+check(!compressedHome.headers.has("ETag") && !compressedHome.headers.has("Content-Length"), "gzip HTML kept an identity representation validator");
+check(gunzipSync(Buffer.from(await compressedHome.arrayBuffer())).toString("utf8").includes('id="heroTitle"'), "gzip HTML does not decompress to the home page");
+
 const asset = await request("https://bavarian-garage.ru/assets/site.js");
 check(asset.status === 200, "asset status is not 200");
 check((asset.headers.get("Cache-Control") || "").includes("max-age=3600"), "asset cache policy missing");
@@ -100,6 +109,9 @@ check(missing.status === 404, "unknown deep path does not return 404");
 check(missingBody.includes("Такой страницы нет"), "unknown path does not use branded 404");
 check((missing.headers.get("Content-Security-Policy") || "").includes("default-src 'self'"), "404 lacks CSP");
 check(missing.headers.get("Cache-Control") === "no-cache, no-transform", "404 caching policy changed");
+const compressedMissing = await request("https://bavarian-garage.ru/no-such/deep/path", { headers: { "Accept-Encoding": "gzip" } });
+check(compressedMissing.status === 404 && compressedMissing.headers.get("Content-Encoding") === "gzip", "gzip branded 404 is not compressed with status 404");
+check(gunzipSync(Buffer.from(await compressedMissing.arrayBuffer())).toString("utf8").includes("Такой страницы нет"), "gzip 404 body is not the branded page");
 
 const head = await request("https://bavarian-garage.ru/index.html", { method: "HEAD" });
 check(head.status === 200, "HEAD status is not 200");
@@ -109,4 +121,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("Worker checks passed: headers, strict CSP, cache policy, redirect and branded 404");
+console.log("Worker checks passed: headers, strict CSP, cache policy, gzip HTML, redirect and branded 404");

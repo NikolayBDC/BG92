@@ -1,0 +1,47 @@
+name: Verify BG92
+
+on:
+  push:
+    branches:
+      - main
+      - codex/bg92-cloudflare-migration
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-bg92-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  local:
+    name: Build and offline checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and run offline checks
+        run: npm run check
+
+  production:
+    name: Deployed production checks
+    needs: local
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify deployed Cloudflare production
+        run: npm run verify:production -- --output production-verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-verification-${{ github.run_id }}
+          path: production-verification.json
+          if-no-files-found: warn
