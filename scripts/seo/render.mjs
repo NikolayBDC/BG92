@@ -178,6 +178,7 @@ export function head({ title, description, canonical, ogType = "website", root =
     <link rel="stylesheet" href="${root}assets/inner.css">
     <link rel="stylesheet" href="${root}assets/seo.css">
     <link rel="stylesheet" href="${root}assets/corporate.css">
+    <link rel="stylesheet" href="${root}assets/theme.css">
     <script src="${root}assets/seasonal.js" defer></script>
 </head>`;
 }
