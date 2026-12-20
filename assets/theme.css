@@ -232,6 +232,135 @@ h1, h2, h3 { color: var(--ink); }
     .brand-season { position: absolute; top: 0; left: 32px; z-index: 1; padding: 0; border: 0; pointer-events: none; }
 }
 
+/*
+ * Precision 2027.
+ * The previous pass merely shaded the original palette. This layer changes the
+ * actual visual system: a neutral graphite base, editorial Manrope headlines,
+ * steel primary actions and a deliberately asymmetric directions grid.
+ */
+:root {
+    --graphite-1000: #08090a;
+    --graphite-950: #0b0c0d;
+    --graphite-900: #101112;
+    --graphite-850: #131517;
+    --graphite-800: #181b1d;
+    --graphite-750: #1e2225;
+    --steel-200: #d6d9dc;
+    --steel-300: #b4bac0;
+    --steel-400: #8b9298;
+    --steel-500: #656d74;
+    --ink: #f2f0ea;
+    --ink-soft: #d5d3ce;
+    --muted: #a1a5a8;
+    --sage: #9aaaa1;
+    --wine-700: #4c252c;
+    --wine-600: #68313a;
+    --wine-500: #7e3b46;
+    --wine-400: #9b5963;
+    --wine-300: #c9a5a8;
+    --display: var(--body);
+    --line: rgba(214, 218, 222, .16);
+    --line-soft: rgba(214, 218, 222, .075);
+    --line-strong: rgba(214, 218, 222, .29);
+    --shadow-panel: 0 28px 70px rgba(0, 0, 0, .32);
+}
+
+body::after { opacity: .035; }
+.brand-mark { font-family: 'Unbounded', 'Arial Black', sans-serif; }
+h1, h2, h3 { font-weight: 800 !important; }
+.hero-meta strong, .service-bottom strong, .about-stats strong { font-weight: 800; }
+
+/* Larger, tighter grotesk headlines restore the editorial rhythm of Unbounded. */
+.home-page .hero h1 { font-size: clamp(40px, 6.45vw, 92px); line-height: .94; letter-spacing: -.055em; }
+.detail-hero h1 { letter-spacing: -.052em; }
+.home-page .hero-lead { color: #b6bcc2; }
+.hero-media img { filter: saturate(.28) contrast(1.12) brightness(.72); }
+.detail-hero::before { filter: saturate(.28) contrast(1.12) brightness(.47); }
+.detail-hero::after {
+    background:
+        linear-gradient(90deg, rgba(7, 9, 11, .985) 0%, rgba(8, 10, 12, .92) 39%, rgba(8, 10, 12, .47) 73%, rgba(8, 10, 12, .3)),
+        linear-gradient(0deg, #101112 0%, transparent 42%, rgba(8, 10, 12, .26));
+}
+.outline-text, .home-page .contact-heading h2 span, .about-page .contact-heading h2 span, .about-cta h2 span {
+    -webkit-text-stroke-color: rgba(214, 218, 222, .58);
+}
+
+/* Steel is the action; oxblood stays a small sign of emphasis. */
+.button-primary {
+    color: #111315;
+    border-color: rgba(255, 255, 255, .34);
+    background: linear-gradient(180deg, #e1ded6 0%, #b8b7b1 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 12px 26px rgba(0, 0, 0, .28);
+}
+.button-primary span { color: var(--wine-500); }
+.button-primary:hover {
+    color: #0b0c0d;
+    border-color: rgba(255, 255, 255, .54);
+    background: linear-gradient(180deg, #f2eee5 0%, #cbc8c0 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 16px 34px rgba(0, 0, 0, .36);
+}
+.button-ghost { background: rgba(224, 226, 224, .025); }
+.button-ghost:hover { border-color: rgba(214, 218, 222, .5); background: rgba(214, 218, 222, .075); }
+.mobile-actions a:last-child {
+    color: #111315;
+    border-color: rgba(255, 255, 255, .34);
+    background: linear-gradient(180deg, #e1ded6 0%, #b8b7b1 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.header-cta:hover { border-color: rgba(214, 218, 222, .45); background: rgba(214, 218, 222, .055); }
+.channel-card { border-left-color: var(--wine-400); background: linear-gradient(100deg, rgba(104, 49, 58, .16), rgba(24, 28, 31, .5)); }
+.channel-card:hover, .channel-card:focus-visible { border-color: var(--wine-300); border-left-color: var(--wine-300); background: linear-gradient(100deg, rgba(104, 49, 58, .23), rgba(26, 31, 34, .62)); }
+
+/* Brushed plates, not six equal tiles: two lead capabilities, four supporting. */
+.directions { background: linear-gradient(180deg, var(--graphite-900), var(--graphite-850) 46%, var(--graphite-900)); }
+.method-panel {
+    border-color: rgba(214, 218, 222, .21);
+    background: linear-gradient(137deg, #1b2024 0%, #111518 46%, #0c0f11 100%);
+}
+.method-panel::before { background: linear-gradient(115deg, rgba(230, 233, 236, .095), transparent 25%, transparent 72%, rgba(126, 59, 70, .07)); }
+.method-count { border-color: rgba(214, 218, 222, .32); }
+.proof-card { background: linear-gradient(145deg, rgba(24, 28, 31, .88), rgba(15, 18, 20, .72)); }
+.proof-card > span { color: var(--steel-300); }
+.proof-card:first-child > span { color: var(--wine-300); }
+.service-card { background: linear-gradient(138deg, #181c1f 0%, #111416 56%, #0e1113 100%); }
+.service-card:hover, .service-card:focus-visible { background: linear-gradient(138deg, #1e2326 0%, #161a1d 56%, #101314 100%); }
+.service-card-featured { background: linear-gradient(138deg, #1a1f22 0%, #111518 66%, #0e1113 100%); }
+.service-card-dark { background: linear-gradient(138deg, #1a1c1e 0%, #111416 100%); }
+.home-journal-card { background: linear-gradient(148deg, #181c1f, #111416 80%); }
+.home-journal-meta { color: var(--steel-300); }
+.about-direction, .about-principle { background: linear-gradient(150deg, #16191c, #101214); }
+.site-footer { background: linear-gradient(180deg, #0c0d0e, #090a0b); }
+
+@media (min-width: 1201px) {
+    .direction-grid { gap: 18px; }
+    .direction-grid .direction-card {
+        grid-column: span 3;
+        min-height: 338px;
+        padding: 27px 26px 25px;
+        background: linear-gradient(155deg, #171a1d 0%, #101214 100%);
+    }
+    .direction-grid .direction-card:nth-child(1),
+    .direction-grid .direction-card:nth-child(2) {
+        grid-column: span 6;
+        min-height: 426px;
+        padding: 35px 38px 32px;
+        background: linear-gradient(140deg, #1c2125 0%, #13171a 55%, #0f1214 100%);
+    }
+    .direction-grid .direction-card:nth-child(1) { border-top-color: rgba(214, 218, 222, .34); }
+    .direction-grid .direction-card:nth-child(2) { border-top-color: rgba(201, 165, 168, .32); }
+    .direction-grid .direction-card:nth-child(-n+2) h3 { margin-top: 29px; font-size: clamp(32px, 3.1vw, 45px); }
+    .direction-grid .direction-card:nth-child(n+3) h3 { margin-top: 23px; font-size: clamp(22px, 1.95vw, 28px); letter-spacing: -.04em; }
+    .direction-grid .direction-card:nth-child(n+3) .direction-index { font-size: 30px; }
+    .direction-grid .direction-card:nth-child(n+3) > p { font-size: 12.5px; }
+    .direction-grid .direction-card:nth-child(n+3) .direction-services { margin-top: 18px; }
+    .direction-grid .direction-card:hover { transform: translateY(-3px); }
+}
+
+@media (max-width: 580px) {
+    .button-primary { background: linear-gradient(180deg, #e0ddd5 0%, #b8b7b1 100%); }
+    .method-panel { background: linear-gradient(145deg, #191e22 0%, #101315 100%); }
+}
+
 @media print {
     .brand-season, .season-footer, .season-promo { display: none !important; }
 }
