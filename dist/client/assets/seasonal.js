@@ -37,27 +37,17 @@
         return node;
     };
 
-    const brand = document.querySelector('.site-header .brand');
+    const brand = document.querySelector('.site-header .brand-mark');
     if (brand) {
         const badge = element('span', 'brand-season');
-        badge.setAttribute('aria-hidden', 'true');
+        badge.setAttribute('role', 'img');
+        badge.setAttribute('aria-label', 'Новогодний сезон 2027');
         badge.append(
-            element('span', 'brand-season-full', 'Новогодний сезон · 2027'),
-            element('span', 'brand-season-short', '’27')
+            element('span', 'brand-season-star', '✦'),
+            element('span', 'brand-season-year', '2027'),
+            element('span', 'brand-season-label', 'New Year Season')
         );
         brand.append(badge);
-    }
-
-    const footer = document.querySelector('.site-footer');
-    if (footer) {
-        const greeting = element('div', 'shell season-footer');
-        greeting.setAttribute('role', 'note');
-        greeting.setAttribute('aria-label', 'Новогодний сезон 2027');
-        greeting.append(
-            element('span', '', 'Новогодний сезон · 2027'),
-            element('span', '', 'С наступающим Новым годом')
-        );
-        footer.prepend(greeting);
     }
 
     const promo = SEASON.promo;
