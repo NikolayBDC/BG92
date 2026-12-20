@@ -169,18 +169,13 @@ export function head({ title, description, canonical, ogType = "website", root =
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image:alt" content="Bavarian Garage 92 — инженерные решения для электроники BMW в Севастополе">
     ${extraMeta}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preload" href="${root}assets/fonts/manrope-cyrillic.447c4958.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="${root}assets/fonts/manrope-latin-ext.2f733511.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="${root}assets/fonts/manrope-latin.8c2def02.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="${root}assets/fonts/unbounded-latin.22f9b928.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="${root}favicon.ico" type="image/x-icon">
     <script src="${root}assets/boot.js"></script>
-    <link rel="stylesheet" href="${root}assets/site.css">
-    <link rel="stylesheet" href="${root}assets/inner.css">
-    <link rel="stylesheet" href="${root}assets/seo.css">
-    <link rel="stylesheet" href="${root}assets/corporate.css">
-    <link rel="stylesheet" href="${root}assets/theme.css">
-    <link rel="stylesheet" href="${root}assets/newyear-2027.css">
-    <link rel="stylesheet" href="${root}assets/refinement-2027.css">
+    <link rel="stylesheet" href="${root}assets/bg92-2027.0af2cec6.css">
     <script src="${root}assets/seasonal.js" defer></script>
 </head>`;
 }

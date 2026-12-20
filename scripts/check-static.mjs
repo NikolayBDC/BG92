@@ -1,22 +1,25 @@
 import { access, readFile, readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.join(projectRoot, "dist", "client");
 const failures = [];
 const fail = (file, message) => failures.push(`${file}: ${message}`);
 const exists = async target => {
   try { await access(target); return true; } catch { return false; }
 };
+const contentHash = async file =>
+  createHash("sha256").update(await readFile(file)).digest("hex").slice(0, 8);
 
 const blogFiles = (await readdir(path.join(root, "blog")))
   .filter(name => name.endsWith(".html"))
   .sort()
   .map(name => `blog/${name}`);
 const htmlFiles = [
-  "index.html", "diagnostic.html", "coding.html", "carplay.html", "chiptuning.html",
-  "retrofit.html", "remote.html", "fdl-coding.html", "vo-coding.html", "bmw-programming.html",
-  "blog.html", "privacy.html", "404.html", ...blogFiles
+  ...(await readdir(root)).filter(name => name.endsWith(".html") && !/^(?:google[a-f0-9]+|yandex_[a-f0-9]+)\.html$/.test(name)).sort(),
+  ...blogFiles
 ];
 const pageData = new Map();
 for (const file of htmlFiles) {
@@ -100,7 +103,7 @@ for (const file of ["index.html", "blog.html", "privacy.html", "404.html"]) {
   if (file !== "404.html" && !/<script src="assets\/boot\.js"><\/script>/.test(html)) fail(file, "boot script not externalized");
 }
 
-const worker = await readFile(path.join(root, "worker", "index.js"), "utf8");
+const worker = await readFile(path.join(projectRoot, "worker", "index.js"), "utf8");
 if (/'unsafe-inline'|'unsafe-eval'/.test(worker)) fail("worker/index.js", "unsafe CSP source found");
 for (const directive of [
   "script-src 'self' https://mc.yandex.ru https://www.googletagmanager.com https://*.google-analytics.com",
@@ -120,6 +123,44 @@ for (const [file, html] of pageData) {
   }
   if (!/\bsrc="(?:\.\.\/|\/)?assets\/analytics\.js"/.test(html)) {
     fail(file, "analytics loader missing");
+  }
+  if (/fonts\.(?:googleapis|gstatic)\.com/.test(html)) fail(file, "render-blocking external font request found");
+  const sheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(match => match[0]);
+  if (sheets.length !== 1 || !/assets\/bg92-2027\.[a-f0-9]{8}\.css/.test(sheets[0])) {
+    fail(file, "expected the single fingerprinted BG92 stylesheet");
+  }
+  if ((html.match(/rel="preload"[^>]*as="font"/g) || []).length !== 4) fail(file, "expected four local font preloads");
+}
+
+const bundleName = pageData.get("index.html")?.match(/assets\/(bg92-2027\.[a-f0-9]{8}\.css)/)?.[1];
+if (bundleName) {
+  if (bundleName !== `bg92-2027.${await contentHash(path.join(root, "assets", bundleName))}.css`) {
+    fail(bundleName, "stylesheet filename does not match its content hash (run npm run build)");
+  }
+  const bundle = await readFile(path.join(root, "assets", bundleName), "utf8");
+  if (!bundle.includes("font-display:swap") || (bundle.match(/@font-face/g) || []).length !== 4) {
+    fail(bundleName, "self-hosted font faces missing");
+  }
+  for (const [, fontPath] of bundle.matchAll(/url\((fonts\/[a-z-]+\.[a-f0-9]{8}\.woff2)\)/g)) {
+    const fontFile = path.join(root, "assets", fontPath);
+    if (!(await exists(fontFile))) fail(bundleName, `missing bundled font ${fontPath}`);
+    else if (path.basename(fontPath).split(".")[1] !== await contentHash(fontFile)) {
+      fail(bundleName, `font filename does not match its content hash: ${fontPath}`);
+    }
+  }
+  for (const font of ["OFL-Manrope.txt", "OFL-Unbounded.txt"]) {
+    if (!(await exists(path.join(root, "assets", "fonts", font)))) fail("assets/fonts", `missing font license ${font}`);
+  }
+  const heroFiles = new Set([...pageData.values()].flatMap(html =>
+    [...html.matchAll(/assets\/(hero-garage(?:-\d+)?\.[a-f0-9]{8}\.webp)/g)].map(match => match[1])));
+  if (heroFiles.size !== 3) fail("assets", `expected three responsive hero files, found ${heroFiles.size}`);
+  for (const heroName of heroFiles) {
+    const heroFile = path.join(root, "assets", heroName);
+    if (!(await exists(heroFile))) fail("index.html", `missing responsive hero ${heroName}`);
+    else if (heroName.split(".")[1] !== await contentHash(heroFile)) {
+      fail("index.html", `hero filename does not match its content hash: ${heroName}`);
+    }
+    if (!bundle.includes(heroName)) fail(bundleName, `responsive hero is not referenced by the stylesheet: ${heroName}`);
   }
 }
 
@@ -184,7 +225,7 @@ if (rss) {
 }
 
 for (const script of ["scripts/build-static.mjs", "scripts/check-static.mjs", "scripts/check-worker.mjs", "scripts/verify-production.mjs"]) {
-  if (!(await exists(path.join(root, script)))) fail(script, "maintenance script missing");
+  if (!(await exists(path.join(projectRoot, script)))) fail(script, "maintenance script missing");
 }
 
 if (failures.length) {

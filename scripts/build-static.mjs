@@ -1,6 +1,7 @@
 import { cp, copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildAssets } from "./build-assets.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDir, "..");
@@ -54,6 +55,7 @@ try {
   await cp(path.join(projectRoot, "assets"), path.join(stagingDir, "client", "assets"), { recursive: true });
   await cp(path.join(projectRoot, "blog"), path.join(stagingDir, "client", "blog"), { recursive: true });
   await copyFile(path.join(projectRoot, "worker", "index.js"), path.join(stagingDir, "server", "index.js"));
+  const assets = await buildAssets(path.join(stagingDir, "client"), projectRoot);
 
   for (const file of [...requiredPages, ...requiredFiles]) {
     const info = await stat(path.join(stagingDir, "client", file));
