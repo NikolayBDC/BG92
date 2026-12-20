@@ -34,7 +34,7 @@
 - `scripts/seo/render.mjs`: обновлены константы, ссылки в общей шапке CTA/подвале, блоке заявки и сервисных hero/final CTA; добавлена отдельная карточка канала в `leadSection()`;
 - вручную обновлены `index.html`, `about.html`, `privacy.html`, `404.html`; после изменений шаблонов и данных выполнена регенерация `npm run seo:generate`;
 - в видимых контактах, подвале, карточках канала и `sameAs` JSON-LD (главная и `about.html`) используются новые адреса; старый `@NikolayBDC` в актуальных страницах больше не встречается;
-- восстановлен контент `404.html` (страница присутствует в сборке), без изменения назначения HTTP-статуса.
+- обновлён `404.html` (страница присутствует в сборке), без изменения назначения HTTP-статуса.
 
 ### 2.3. Сезонное приветствие
 
@@ -80,7 +80,7 @@
    - artifact `production-verification-50557854909` (id `17337409034`, digest `sha256:7853495485451775375489dd45bb7477790f358b2da84b505ba0e228caecbf7f`).
 5. Отчёт CI (скачан заново из artifact API): `checkedAt=2026-12-20T00:11:40.729Z`, `edgePinned=false` (независимая сеть GitHub), `failures=[]`;
    - 23/23 HTML: status 200, gzip, `matchesLocal=true`, без RUM beacon, CSP `default-src 'self'`, HSTS, nosniff, DENY, no-transform;
-   - 15/15 assets: status 200, `sameHash=true` по SHA-256 (включая новый `seasonal.js`, `corporate.css`, `site.js`, шрифты/картинки/ленты);
+   - 15/15 assets: status 200, `sameHash=true` по SHA-256 (включая новый `seasonal.js`, `corporate.css`, `site.js`, изображения, favicon и ленты);
    - 6/6 redirects: HTTP/HTTPS apex и www → `https://bavarian-garage.ru/` (308 → 200);
    - RSS, sitemap, `robots.txt`, favicon и брендированная 404 (корректный HTML/тип) проверены; ошибок нет.
 
