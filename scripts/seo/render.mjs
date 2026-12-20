@@ -2,7 +2,10 @@ export const SITE = "https://bavarian-garage.ru";
 export const OG_IMAGE = `${SITE}/assets/og.jpg`;
 export const PHONE = "+79786835691";
 export const PHONE_LABEL = "+7 (978) 683-56-91";
-export const TELEGRAM = "https://t.me/NikolayBDC";
+export const TELEGRAM = "https://t.me/Nikolay_BDC";
+export const TELEGRAM_LABEL = "Nikolay BDC";
+export const TELEGRAM_CHANNEL = "https://t.me/BavarianGarage92BMW";
+export const TELEGRAM_CHANNEL_LABEL = "BG92 BMW — Telegram";
 export const TODAY = "2026-12-20";
 export const TODAY_LABEL = TODAY.split("-").reverse().join(".");
 
@@ -82,7 +85,11 @@ export function siteFooter({ root = "", leadHref = "#lead" } = {}) {
         <div class="shell footer-top">
             <a class="brand" href="${root}index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>Инженерные решения · Севастополь</small></span></a>
             <p>Автомобильная инженерно-техническая компания</p>
-            <div><a href="${root}privacy.html">Конфиденциальность</a><a href="${TELEGRAM}" target="_blank" rel="noopener">Telegram</a></div>
+            <div class="footer-contact-links">
+                <a class="footer-contact" href="${TELEGRAM}" target="_blank" rel="noopener"><small>Специалист · Telegram</small><span>${TELEGRAM_LABEL} ↗</span></a>
+                <a class="footer-contact is-channel" href="${TELEGRAM_CHANNEL}" target="_blank" rel="noopener"><small>Официальный канал</small><span>${TELEGRAM_CHANNEL_LABEL} ↗</span></a>
+                <a href="${root}privacy.html">Конфиденциальность</a>
+            </div>
         </div>
         <nav class="shell footer-directory" aria-label="Направления BG92">
             <a href="${root}diagnostic.html">Diagnostics</a>
@@ -171,6 +178,7 @@ export function head({ title, description, canonical, ogType = "website", root =
     <link rel="stylesheet" href="${root}assets/inner.css">
     <link rel="stylesheet" href="${root}assets/seo.css">
     <link rel="stylesheet" href="${root}assets/corporate.css">
+    <script src="${root}assets/seasonal.js" defer></script>
 </head>`;
 }
 
@@ -189,8 +197,12 @@ export function leadSection({ id = "lead", service, kicker, title, text, points,
                         <ul class="lead-checks">${points.map(point => `<li>${point}</li>`).join("")}</ul>
                         <div class="lead-contacts">
                             <a href="tel:${PHONE}">${PHONE_LABEL}</a>
-                            <a href="${TELEGRAM}" target="_blank" rel="noopener">Telegram @NikolayBDC ↗</a>
+                            <a href="${TELEGRAM}" target="_blank" rel="noopener">Telegram специалиста · ${TELEGRAM_LABEL} ↗</a>
                         </div>
+                        <a class="channel-card" href="${TELEGRAM_CHANNEL}" target="_blank" rel="noopener" aria-label="Официальный канал BG92 BMW — Telegram: подписаться">
+                            <span><small>Официальный канал</small><strong>${TELEGRAM_CHANNEL_LABEL}</strong></span>
+                            <span>Подписаться <span aria-hidden="true">↗</span></span>
+                        </a>
                         <p class="lead-note">Ежедневно 10:00—20:00. Очно — Севастополь и Крым; подходящие задачи — удалённо по России.</p>
                     </div>
                 </div>
@@ -274,7 +286,7 @@ export function renderServicePage(service) {
                         <span class="detail-kicker">${service.kicker}</span>
                         <h1 id="pageTitle">${service.h1}</h1>
                         <p class="detail-lead">${service.lead}</p>
-                        <div class="detail-actions"><a class="button button-primary" href="#lead">${service.cta} <span aria-hidden="true">↗</span></a><a class="button button-ghost" href="${TELEGRAM}" target="_blank" rel="noopener">Обсудить в Telegram</a></div>
+                        <div class="detail-actions"><a class="button button-primary" href="#lead">${service.cta} <span aria-hidden="true">↗</span></a><a class="button button-ghost" href="${TELEGRAM}" target="_blank" rel="noopener">Telegram · ${TELEGRAM_LABEL} ↗</a></div>
                     </div>
                     <aside class="detail-summary" aria-label="Кратко об услуге">
                         <div class="detail-summary-head"><span>${service.console}</span><span>${service.status}</span></div>
@@ -299,7 +311,7 @@ export function renderServicePage(service) {
                     <p>${service.ctaText}</p>
                     <div class="related-services">${related}</div>
                 </div>
-                <div class="detail-cta-actions"><a class="button button-ghost" href="${TELEGRAM}" target="_blank" rel="noopener">Написать в Telegram</a><a class="button button-ghost" href="tel:${PHONE}">Позвонить</a></div>
+                <div class="detail-cta-actions"><a class="button button-ghost" href="${TELEGRAM}" target="_blank" rel="noopener">Telegram · ${TELEGRAM_LABEL} ↗</a><a class="button button-ghost" href="tel:${PHONE}">Позвонить</a></div>
             </div>
         </section>
     </main>

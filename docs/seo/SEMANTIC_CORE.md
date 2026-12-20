@@ -90,7 +90,7 @@ FDL, VO, диагностика, CarPlay, ISTA, E-Sys, F30. После инде�
 
 ## 8. Сущности и разметка
 
-- **Бизнес:** Bavarian Garage 92, `AutoRepair` + `Organization`, адрес только Севастополь, гео и часы работы из исходных данных, Telegram `@NikolayBDC`, телефон `+7 (978) 683-56-91`.
+- **Бизнес:** Bavarian Garage 92, `AutoRepair` + `Organization`, адрес только Севастополь, гео и часы работы из исходных данных, Telegram специалиста `Nikolay BDC` (`https://t.me/Nikolay_BDC`), официальный канал `BG92 BMW — Telegram` (`https://t.me/BavarianGarage92BMW`), телефон `+7 (978) 683-56-91`.
 - **Услуги:** `Service` с провайдером `#business`, `areaServed` по федеральной/локальной применимости. На главной каталог `OfferCatalog` из девяти направлений, без придуманной числовой цены там, где её нет.
 - **Контент:** `Blog`, `BlogPosting` + `Article` для материалов, `author` и `publisher` → `#business`, `isPartOf` → блог, `mainEntityOfPage` → URL.
 - **Навигация:** `BreadcrumbList` на услугах и статьях; `WebSite` и `WebPage` на главной. У главной основной объект страницы — бизнес; FAQ остаётся отдельным узлом `FAQPage`.
