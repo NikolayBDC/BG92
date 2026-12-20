@@ -50,6 +50,7 @@ const precompressedEnv = makeEnv(true);
 
 const wranglerConfig = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
 check(wranglerConfig.assets?.html_handling === "none", "static asset HTML handling would redirect existing .html URLs");
+check(wranglerConfig.previews && typeof wranglerConfig.previews === "object", "Worker Previews configuration is missing");
 const workerSource = await readFile(new URL("../dist/server/index.js", import.meta.url), "utf8");
 check((workerSource.match(/encodeBody: "manual"/g) || []).length === 2, "pre-compressed responses must opt out of automatic Cloudflare recompression");
 
@@ -104,12 +105,21 @@ check(asset.status === 200, "asset status is not 200");
 check((asset.headers.get("Cache-Control") || "").includes("max-age=3600"), "asset cache policy missing");
 check((asset.headers.get("Content-Security-Policy") || "").includes("script-src 'self'"), "asset lacks CSP");
 
-for (const [pathname, type] of [
-  ["/assets/bg92-2027.0af2cec6.css", "text/css"],
-  ["/assets/hero-garage.9ae27378.webp", "image/webp"],
-  ["/assets/fonts/manrope-latin.8c2def02.woff2", "font/woff2"],
-  ["/assets/fonts/unbounded-latin.22f9b928.woff2", "font/woff2"]
-]) {
+const homeMarkup = await readFile(path.join(clientDir, "index.html"), "utf8");
+const cssFile = homeMarkup.match(/assets\/(bg92-2027\.[a-f0-9]{8}\.css)/)?.[1];
+check(Boolean(cssFile), "home page has no fingerprinted stylesheet");
+const bundledCss = cssFile ? await readFile(path.join(clientDir, "assets", cssFile), "utf8") : "";
+const fontPaths = [...new Set([...bundledCss.matchAll(/fonts\/[a-z-]+\.[a-f0-9]{8}\.woff2/g)].map(match => `/assets/${match[0]}`))];
+const heroPaths = [...new Set([...homeMarkup.matchAll(/assets\/(hero-garage(?:-\d+)?\.[a-f0-9]{8}\.webp)/g)].map(match => `/assets/${match[1]}`))];
+check(fontPaths.length === 4, `expected four fingerprinted font files, found ${fontPaths.length}`);
+check(heroPaths.length === 3, `expected three responsive hero images, found ${heroPaths.length}`);
+for (const heroPath of heroPaths) check(bundledCss.includes(path.basename(heroPath)), `${heroPath} is not the CSS background for its viewport`);
+const cacheChecks = [
+  ...(cssFile ? [[`/assets/${cssFile}`, "text/css"]] : []),
+  ...heroPaths.map(pathname => [pathname, "image/webp"]),
+  ...fontPaths.map(pathname => [pathname, "font/woff2"])
+];
+for (const [pathname, type] of cacheChecks) {
   const versioned = await request(`https://bavarian-garage.ru${pathname}`);
   check(versioned.status === 200, `versioned asset missing: ${pathname}`);
   check((versioned.headers.get("Content-Type") || "").startsWith(type), `versioned asset content type changed: ${pathname}`);

@@ -51,19 +51,41 @@
             accurateTrackBounce: true,
             webvisor: config.webvisor === true
         });
-        var yandexScript = document.createElement("script");
-        yandexScript.async = true;
-        yandexScript.src = "https://mc.yandex.ru/metrika/tag.js?id=" + encodeURIComponent(ymId);
-        document.head.appendChild(yandexScript);
     }
 
     if (hasGoogle) {
         window.gtag("js", new Date());
         window.gtag("config", gaId, { anonymize_ip: true, send_page_view: true });
-        var googleScript = document.createElement("script");
-        googleScript.async = true;
-        googleScript.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
-        document.head.appendChild(googleScript);
+    }
+
+    var providersLoaded = false;
+    var loadProviders = function () {
+        if (providersLoaded) return;
+        providersLoaded = true;
+        if (hasYandex) {
+            var yandexScript = document.createElement("script");
+            yandexScript.async = true;
+            yandexScript.src = "https://mc.yandex.ru/metrika/tag.js?id=" + encodeURIComponent(ymId);
+            document.head.appendChild(yandexScript);
+        }
+        if (hasGoogle) {
+            var googleScript = document.createElement("script");
+            googleScript.async = true;
+            googleScript.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaId);
+            document.head.appendChild(googleScript);
+        }
+    };
+
+    if (document.readyState === "complete") {
+        loadProviders();
+    } else {
+        window.addEventListener("load", function () {
+            if ("requestIdleCallback" in window) {
+                window.requestIdleCallback(loadProviders, { timeout: 1800 });
+            } else {
+                window.setTimeout(loadProviders, 1);
+            }
+        }, { once: true });
     }
 
     var servicePages = /^(diagnostic|coding|carplay|chiptuning|retrofit|remote|fdl-coding|vo-coding|bmw-programming)\.html$/;

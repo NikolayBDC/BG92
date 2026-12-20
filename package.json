@@ -9,7 +9,11 @@
     "check:static": "node scripts/check-static.mjs",
     "precheck:worker": "npm run build",
     "check:worker": "node scripts/check-worker.mjs",
-    "check": "npm run check:static && npm run check:worker",
+    "check": "npm run build && npm run check:static && node scripts/check-worker.mjs",
     "verify:production": "node scripts/verify-production.mjs"
+  },
+  "devDependencies": {
+    "lightningcss": "1.33.0",
+    "wrangler": "4.176.0"
   }
 }

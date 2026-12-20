@@ -27,7 +27,7 @@ const securityHeaders = {
 
 const canonicalOrigin = "https://bavarian-garage.ru";
 const productionHosts = new Set(["bavarian-garage.ru", "www.bavarian-garage.ru"]);
-const versionedAsset = /^\/assets\/(?:bg92-2027\.[a-f0-9]{8}\.css|hero-garage\.[a-f0-9]{8}\.webp|fonts\/(?:manrope-cyrillic|manrope-latin-ext|manrope-latin|unbounded-latin)\.[a-f0-9]{8}\.woff2)$/;
+const versionedAsset = /^\/assets\/(?:bg92-2027\.[a-f0-9]{8}\.css|hero-garage(?:-\d+)?\.[a-f0-9]{8}\.webp|fonts\/(?:manrope-cyrillic|manrope-latin-ext|manrope-latin|unbounded-latin)\.[a-f0-9]{8}\.woff2)$/;
 
 function secureResponse(response, pathname) {
   const headers = new Headers(response.headers);
