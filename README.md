@@ -8,7 +8,7 @@
 - `about.html` — страница компании: инженерные принципы, опыт, шесть направлений, границы ответственности и запрос. URL добавлен в `sitemap.xml`.
 - `remote.html` — удалённая работа по России; `fdl-coding.html`, `vo-coding.html`, `bmw-programming.html`, `diagnostic.html`, `coding.html`, `carplay.html`, `chiptuning.html`, `retrofit.html` — страницы услуг.
 - `blog.html`, `blog/*.html` — журнал из 10 статей; `rss.xml`, `sitemap.xml` генерируются из контента.
-- `assets/` — стили, изображения и скрипты: `site.css`, `inner.css`, `seo.css`, `corporate.css` (корпоративный слой и финальная палитра), `site.js`, `analytics.js`, `analytics-config.js`, `boot.js`, `seasonal.js` (сезонное приветствие по московской дате), `hero-garage.webp`, `og.jpg`.
+- `assets/` — стили, изображения и скрипты: `site.css`, `inner.css`, `seo.css`, `corporate.css`, `theme.css` (визуальная доработка 2027, подключается последней), `site.js`, `analytics.js`, `analytics-config.js`, `boot.js`, `seasonal.js` (сезонное оформление и необязательный промоблок по московской дате), `hero-garage.webp`, `og.jpg`.
 - `scripts/seo/*.mjs` — данные услуг/статей, шаблоны (общие шапка, подвал, меню «Направления», формы) и генератор страниц, RSS и sitemap.
 - `scripts/build-static.mjs` — сборка в `dist/`; `scripts/check-static.mjs`, `scripts/check-worker.mjs` — проверки.
 - `worker/index.js` — Cloudflare Worker: CSP и заголовки безопасности, HTTPS-редиректы apex/www, корневой rewrite, однократное gzip-сжатие HTML, кеш и брендированная 404.
@@ -44,6 +44,12 @@ python -m http.server 8787 --bind 127.0.0.1 --directory dist/client
 
 Перед релизом 20.12.2026 палитра приведена к графиту, стали и приглушённому бордовому, карточки направлений объединены единым нейтральным акцентом, контакты Telegram разделены на персонального специалиста `@Nikolay_BDC` и официальный канал `@BavarianGarage92BMW`, добавлено сезонное приветствие с управляемым периодом. Код релиза — `83df485`; production проверен независимым CI. Подробности и откат: [docs/corporate/FINAL_RELEASE_REPORT.md](docs/corporate/FINAL_RELEASE_REPORT.md).
 
+## Визуальная доработка 2027 — локальный preview
+
+Ветка `codex/bg92-visual-refinement-2027` создана от `main` (`0a3ff82`). Она **не объединена с `main` и не опубликована**: production, Worker, DNS, SSL, формы, аналитика, тарифы и SEO URL не изменялись. Визуальный слой `assets/theme.css` подключается последним после прежних стилей; скрипт `assets/seasonal.js` содержит два независимых выключателя.
+
+Сезонный период включается в `assets/seasonal.js`: `SEASON.enabled` — общий выключатель украшений на `2026-12-20`–`2027-01-11` (Москва, обе даты включительно). Промоблок по умолчанию выключен: `SEASON.promo.enabled: false`, коммерческие поля пусты. Для запуска нужны подтверждённые владельцем заголовок, описание, цены, срок, текст и ссылка кнопки; неподтверждённые старую цену/скидку не показывать. В production эти значения не вносились. Отчёт, дизайн-токены, результаты проверок и скриншоты: [docs/corporate/VISUAL_REFINEMENT_2027.md](docs/corporate/VISUAL_REFINEMENT_2027.md).
+
 ## Аналитика, Вебвизор и заявки
 
 1. В `assets/analytics-config.js` указан действующий счётчик Яндекс Метрики `115215580`; `webvisor: true` включает запись Вебвизора. `googleAnalyticsId` намеренно пуст — GA загрузится только после появления реального `G-...` идентификатора. `debug:true` выводит события в консоль и `CustomEvent('bg92:analytics')` для локальной проверки; на продакшене оставляйте `false`.
@@ -67,6 +73,7 @@ python -m http.server 8787 --bind 127.0.0.1 --directory dist/client
 ## Документация
 
 - [Финальный релиз корпоративной версии](docs/corporate/FINAL_RELEASE_REPORT.md)
+- [Визуальная доработка 2027 — preview-ветка и сезонная кампания](docs/corporate/VISUAL_REFINEMENT_2027.md)
 - [Корпоративный этап 1: реализация и проверка](docs/corporate/PHASE1_IMPLEMENTATION.md)
 - [Аудит и итоги технической модернизации](docs/AUDIT_REPORT.md)
 - [Итоговый отчёт о миграции Cloudflare](docs/cloudflare-migration/09_FINAL_REPORT.md)
