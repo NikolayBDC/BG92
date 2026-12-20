@@ -179,6 +179,8 @@ export function head({ title, description, canonical, ogType = "website", root =
     <link rel="stylesheet" href="${root}assets/seo.css">
     <link rel="stylesheet" href="${root}assets/corporate.css">
     <link rel="stylesheet" href="${root}assets/theme.css">
+    <link rel="stylesheet" href="${root}assets/newyear-2027.css">
+    <link rel="stylesheet" href="${root}assets/refinement-2027.css">
     <script src="${root}assets/seasonal.js" defer></script>
 </head>`;
 }
