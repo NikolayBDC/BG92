@@ -17,9 +17,9 @@
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1731">
     <meta property="og:image:height" content="909">
-    <meta property="og:image:alt" content="Bavarian Garage 92 — независимый BMW-специалист в Севастополе">
+    <meta property="og:image:alt" content="Bavarian Garage 92 — инженерные решения для электроники BMW в Севастополе">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image:alt" content="Bavarian Garage 92 — независимый BMW-специалист в Севастополе">
+    <meta name="twitter:image:alt" content="Bavarian Garage 92 — инженерные решения для электроники BMW в Севастополе">
     <meta name="robots" content="index,follow">
     <link rel="alternate" type="application/rss+xml" title="Журнал BG92" href="rss.xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,15 +30,36 @@
     <link rel="stylesheet" href="assets/site.css">
     <link rel="stylesheet" href="assets/inner.css">
     <link rel="stylesheet" href="assets/seo.css">
+    <link rel="stylesheet" href="assets/corporate.css">
+    <script src="assets/seasonal.js" defer></script>
 </head>
 <body class="inner-page" data-page="blog">
     <a class="skip-link" href="#main">Перейти к содержанию</a>
     <header class="site-header" id="siteHeader">
         <div class="shell header-inner">
-            <a class="brand" href="index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
+            <a class="brand" href="index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>Инженерные решения · Севастополь</small></span></a>
             <button class="nav-toggle" id="navToggle" type="button" aria-controls="navMenu" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span></button>
-            <nav class="nav-menu" id="navMenu" aria-label="Основная навигация"><a href="index.html#services">Услуги</a><a href="remote.html">Удалённо</a><a href="index.html#process">Как работаю</a><a href="index.html#contacts">Контакты</a><a href="blog.html" aria-current="page">Блог</a></nav>
-            <a class="header-cta" href="index.html#form">Записаться <span aria-hidden="true">↗</span></a>
+            <nav class="nav-menu" id="navMenu" aria-label="Основная навигация">
+                <div class="nav-group" data-nav-group>
+                    <button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="directionsMenu">Направления <span aria-hidden="true">⌄</span></button>
+                    <div class="nav-group-panel" id="directionsMenu">
+                        <div class="nav-group-inner">
+                            <a href="diagnostic.html"><span>01 / Diagnostics</span><strong>Диагностика</strong><small>Понять состояние электроники</small></a>
+                            <a href="coding.html"><span>02 / Coding</span><strong>Кодирование</strong><small>FDL, VO и программирование</small></a>
+                            <a href="chiptuning.html"><span>03 / Performance</span><strong>Чип-тюнинг</strong><small>Калибровка под двигатель</small></a>
+                            <a href="retrofit.html"><span>04 / Retrofit</span><strong>Ретрофит</strong><small>Штатные функции и оборудование</small></a>
+                            <a href="carplay.html"><span>05 / Multimedia</span><strong>Мультимедиа</strong><small>CarPlay и Android Auto</small></a>
+                            <a href="remote.html"><span>06 / Remote</span><strong>Удалённо</strong><small>Работа по России</small></a>
+                            <a class="nav-group-all" href="index.html#services">Все направления <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                </div>
+                <a href="about.html">О компании</a>
+                <a href="index.html#process">Как мы работаем</a>
+                <a href="blog.html" aria-current="page">Блог</a>
+                <a href="index.html#contacts">Контакты</a>
+            </nav>
+            <a class="header-cta" href="index.html#form">Обсудить задачу <span aria-hidden="true">↗</span></a>
         </div>
     </header>
 
@@ -51,7 +72,7 @@
                     <div class="article-hero-copy">
                         <span class="detail-kicker">Журнал · электроника BMW · практика</span>
                         <h1 id="pageTitle">Блог о BMW:<br>электроника без мифов</h1>
-                        <p class="detail-lead">Кодирование, диагностика, программирование и дооснащение BMW. Объясняю, как устроены функции, что можно проверить по VIN и где заканчиваются возможности одной настройки. Без обещаний «включить всё» и инструкций наугад.</p>
+                        <p class="detail-lead">Кодирование, диагностика, программирование и дооснащение BMW. Объясняем, как устроены функции, что можно проверить по VIN и где заканчиваются возможности одной настройки. Без обещаний «включить всё» и инструкций наугад.</p>
                     </div>
                     <aside class="detail-summary" aria-label="О журнале">
                         <div class="detail-summary-head"><span>BG92 / JOURNAL</span><span>10 материалов</span></div>
@@ -59,7 +80,7 @@
                             <div><dt>Направление</dt><dd>Электроника BMW</dd></div>
                             <div><dt>Подход</dt><dd>Практика и ограничения</dd></div>
                             <div><dt>Проверка</dt><dd>По VIN и конфигурации</dd></div>
-                            <div><dt>Обновлено</dt><dd><time datetime="2026-12-19">19.12.2026</time></dd></div>
+ <div><dt>Обновлено</dt><dd><time datetime="2026-12-20">20.12.2026</time></dd></div>
                         </dl>
                         <p class="detail-summary-note">Материалы объясняют принципы и не заменяют диагностику конкретного автомобиля. Перед изменениями сохраняются исходные данные.</p>
                     </aside>
@@ -157,21 +178,27 @@
 
     <footer class="site-footer">
         <div class="shell footer-top">
-            <a class="brand" href="index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>BMW specialist · Севастополь</small></span></a>
-            <p>Независимый специалист по электронике BMW</p>
-            <div><a href="privacy.html">Конфиденциальность</a><a href="https://t.me/NikolayBDC" target="_blank" rel="noopener">Telegram</a></div>
+            <a class="brand" href="index.html"><span class="brand-mark">BG<span>92</span></span><span class="brand-name">Bavarian Garage<small>Инженерные решения · Севастополь</small></span></a>
+            <p>Автомобильная инженерно-техническая компания</p>
+            <div class="footer-contact-links">
+                <a class="footer-contact" href="https://t.me/Nikolay_BDC" target="_blank" rel="noopener"><small>Специалист · Telegram</small><span>Nikolay BDC ↗</span></a>
+                <a class="footer-contact is-channel" href="https://t.me/BavarianGarage92BMW" target="_blank" rel="noopener"><small>Официальный канал</small><span>BG92 BMW — Telegram ↗</span></a>
+                <a href="privacy.html">Конфиденциальность</a>
+            </div>
         </div>
-        <nav class="shell footer-directory" aria-label="Направления и материалы">
-            <a href="remote.html">Удалённое кодирование по России</a>
-            <a href="fdl-coding.html">FDL Coding</a>
-            <a href="vo-coding.html">VO Coding</a>
-            <a href="bmw-programming.html">Программирование блоков</a>
-            <a href="diagnostic.html">Диагностика BMW</a>
-            <a href="blog.html">Блог</a>
+        <nav class="shell footer-directory" aria-label="Направления BG92">
+            <a href="diagnostic.html">Diagnostics</a>
+            <a href="coding.html">Coding</a>
+            <a href="chiptuning.html">Performance</a>
+            <a href="retrofit.html">Retrofit</a>
+            <a href="carplay.html">Multimedia</a>
+            <a href="remote.html">Remote</a>
+            <a href="blog.html">Журнал</a>
+            <a href="about.html">О компании</a>
         </nav>
-        <div class="shell footer-bottom"><span>© <span id="year">2026</span> Bavarian Garage 92</span><span>Не является официальным дилером BMW AG</span></div>
+        <div class="shell footer-bottom"><span>© <span id="year">2026</span> Bavarian Garage 92</span><span>Не является официальным дилером BMW AG. BMW и названия моделей — товарные знаки правообладателей.</span></div>
     </footer>
-    <nav class="mobile-actions" aria-label="Быстрые действия"><a href="tel:+79786835691">Позвонить</a><a href="index.html#form">Записаться</a></nav>
+    <nav class="mobile-actions" aria-label="Быстрые действия"><a href="tel:+79786835691">Позвонить</a><a href="index.html#form">Обсудить задачу</a></nav>
     <button class="back-top" id="backTop" type="button" aria-label="Наверх">↑</button>
     <script type="application/ld+json">
 {
@@ -186,8 +213,8 @@
       "publisher": {
         "@id": "https://bavarian-garage.ru/#business",
         "@type": [
-          "AutoRepair",
-          "Organization"
+          "Organization",
+          "ProfessionalService"
         ],
         "name": "Bavarian Garage 92",
         "url": "https://bavarian-garage.ru/"
@@ -199,13 +226,13 @@
           "@id": "https://bavarian-garage.ru/blog/fdl-coding.html#post",
           "headline": "FDL Coding BMW: что это и как проходит настройка функций",
           "url": "https://bavarian-garage.ru/blog/fdl-coding.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -216,13 +243,13 @@
           "@id": "https://bavarian-garage.ru/blog/vo-coding.html#post",
           "headline": "VO Coding BMW: как работает кодирование опций и дооснащение",
           "url": "https://bavarian-garage.ru/blog/vo-coding.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -233,13 +260,13 @@
           "@id": "https://bavarian-garage.ru/blog/carplay-activation.html#post",
           "headline": "Активация CarPlay на BMW: что проверить до подключения телефона",
           "url": "https://bavarian-garage.ru/blog/carplay-activation.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -250,13 +277,13 @@
           "@id": "https://bavarian-garage.ru/blog/remote-coding.html#post",
           "headline": "Удалённое кодирование BMW: как проходит сеанс и что подготовить",
           "url": "https://bavarian-garage.ru/blog/remote-coding.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -267,13 +294,13 @@
           "@id": "https://bavarian-garage.ru/blog/enet-connection.html#post",
           "headline": "ENET для BMW: как подключить ноутбук к F- и G-серии",
           "url": "https://bavarian-garage.ru/blog/enet-connection.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -284,13 +311,13 @@
           "@id": "https://bavarian-garage.ru/blog/used-bmw-diagnostics.html#post",
           "headline": "Диагностика BMW перед покупкой: что проверить по электронике",
           "url": "https://bavarian-garage.ru/blog/used-bmw-diagnostics.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -301,13 +328,13 @@
           "@id": "https://bavarian-garage.ru/blog/ista-diagnostics.html#post",
           "headline": "ISTA для диагностики BMW: что показывает и как читать отчёт",
           "url": "https://bavarian-garage.ru/blog/ista-diagnostics.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -318,13 +345,13 @@
           "@id": "https://bavarian-garage.ru/blog/bmw-ecu-programming.html#post",
           "headline": "Программирование блоков BMW: обновление ПО и отличия от чип-тюнинга",
           "url": "https://bavarian-garage.ru/blog/bmw-ecu-programming.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -335,13 +362,13 @@
           "@id": "https://bavarian-garage.ru/blog/esys-guide.html#post",
           "headline": "E-Sys для BMW: возможности, режимы и границы применения",
           "url": "https://bavarian-garage.ru/blog/esys-guide.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"
@@ -352,13 +379,13 @@
           "@id": "https://bavarian-garage.ru/blog/hidden-features-f30.html#post",
           "headline": "Скрытые функции BMW F30: что реально кодируется",
           "url": "https://bavarian-garage.ru/blog/hidden-features-f30.html",
-          "datePublished": "2026-12-19",
-          "dateModified": "2026-12-19",
+          "datePublished": "2026-12-20",
+          "dateModified": "2026-12-20",
           "author": {
             "@id": "https://bavarian-garage.ru/#business",
             "@type": [
-              "AutoRepair",
-              "Organization"
+              "Organization",
+              "ProfessionalService"
             ],
             "name": "Bavarian Garage 92",
             "url": "https://bavarian-garage.ru/"

@@ -7,7 +7,9 @@
     "seo:generate": "node scripts/seo/generate.mjs",
     "build": "node scripts/build-static.mjs",
     "check:static": "node scripts/check-static.mjs",
+    "precheck:worker": "npm run build",
     "check:worker": "node scripts/check-worker.mjs",
-    "check": "npm run check:static && npm run check:worker"
+    "check": "npm run check:static && npm run check:worker",
+    "verify:production": "node scripts/verify-production.mjs"
   }
 }

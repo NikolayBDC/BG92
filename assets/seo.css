@@ -84,7 +84,7 @@
     font-size: clamp(36px, 4.6vw, 66px);
     letter-spacing: -2.8px;
     line-height: 1.06;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
 }
 .article-layout { padding: 82px 0 120px; background: #080a0d; }
 .article-shell {
@@ -133,7 +133,7 @@
     margin: 0 0 24px;
     padding-top: 26px;
     border-top: 1px solid var(--line);
-    font-size: clamp(24px, 2.8vw, 37px);
+    font-size: clamp(23px, 2.8vw, 37px);
     letter-spacing: -1.6px;
     line-height: 1.18;
 }
@@ -289,11 +289,11 @@
 .journal-meta span:first-child { color: var(--page-accent); }
 .journal-card h2 {
     margin: 0;
-    font-size: clamp(21px, 2vw, 28px);
+    font-size: clamp(19px, 2vw, 28px);
     line-height: 1.25;
     letter-spacing: -1px;
     text-transform: uppercase;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
 }
 .journal-card:first-child h2 { max-width: 900px; font-size: clamp(26px, 3.2vw, 41px); letter-spacing: -1.7px; }
 .journal-card h2 a:hover { color: var(--page-accent); }

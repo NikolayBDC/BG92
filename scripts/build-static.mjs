@@ -25,7 +25,7 @@ const requiredPages = [
   "privacy.html",
   "404.html"
 ];
-const requiredFiles = ["robots.txt", "sitemap.xml", "favicon.ico", "CNAME"];
+const requiredFiles = ["robots.txt", "sitemap.xml", "rss.xml", "favicon.ico", "CNAME"];
 
 const rootEntries = await readdir(projectRoot, { withFileTypes: true });
 const publicFiles = rootEntries

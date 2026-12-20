@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync, gzipSync } from "node:zlib";
 import worker from "../dist/server/index.js";
 
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "client");
@@ -12,10 +13,13 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".webp": "image/webp",
   ".png": "image/png",
-  ".ico": "image/x-icon"
+  ".ico": "image/x-icon",
+  ".jpg": "image/jpeg",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8"
 };
 
-const env = {
+const makeEnv = (precompressHtml = true) => ({
   ASSETS: {
     async fetch(request) {
       const pathname = decodeURIComponent(new URL(request.url).pathname);
@@ -24,6 +28,13 @@ const env = {
       if (!target.startsWith(clientDir + path.sep)) return new Response("Not found", { status: 404 });
       try {
         const body = await readFile(target);
+        // Mirror the edge behaviour that caused double compression: ASSETS
+        // can return gzip bytes without exposing a Content-Encoding header.
+        if (request.method !== "HEAD" && precompressHtml && path.extname(target) === ".html") {
+          return new Response(gzipSync(body), {
+            headers: { "Content-Type": types[path.extname(target)] }
+          });
+        }
         return new Response(request.method === "HEAD" ? null : body, {
           headers: { "Content-Type": types[path.extname(target)] || "application/octet-stream" }
         });
@@ -32,9 +43,16 @@ const env = {
       }
     }
   }
-};
+});
+const env = makeEnv(false);
+const precompressedEnv = makeEnv(true);
 
-const request = (url, init) => worker.fetch(new Request(url, init), env);
+const wranglerConfig = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+check(wranglerConfig.assets?.html_handling === "none", "static asset HTML handling would redirect existing .html URLs");
+const workerSource = await readFile(new URL("../dist/server/index.js", import.meta.url), "utf8");
+check((workerSource.match(/encodeBody: "manual"/g) || []).length === 2, "pre-compressed responses must opt out of automatic Cloudflare recompression");
+
+const request = (url, init, activeEnv = env) => worker.fetch(new Request(url, init), activeEnv);
 
 const home = await request("https://bavarian-garage.ru/index.html");
 const homeCsp = home.headers.get("Content-Security-Policy") || "";
@@ -61,11 +79,24 @@ for (const origin of ["wss://mc.yandex.ru", "wss://mc.yandex.md"]) {
 }
 check(cspDirectives["frame-src"]?.includes("https://yandex.ru"), "Yandex map frames are not allowed");
 check(!cspDirectives["frame-ancestors"] || cspDirectives["frame-ancestors"] === "'none'", "site framing protection changed");
-check(home.headers.get("Cache-Control") === "no-cache", "HTML is not no-cache");
+check(home.headers.get("Cache-Control") === "no-cache, no-transform", "HTML caching policy changed");
 check(home.headers.get("X-Content-Type-Options") === "nosniff", "nosniff missing");
 check(home.headers.get("X-Frame-Options") === "DENY", "frame protection missing");
 check(home.headers.get("Strict-Transport-Security") === "max-age=31536000", "HSTS missing");
 check(home.headers.get("Cross-Origin-Resource-Policy") === "same-origin", "CORP missing");
+
+const compressedHome = await request("https://bavarian-garage.ru/index.html", { headers: { "Accept-Encoding": "gzip" } }, precompressedEnv);
+check(compressedHome.status === 200, "gzip home status is not 200");
+check(compressedHome.headers.get("Content-Encoding") === "gzip", "gzip HTML is not encoded");
+check(compressedHome.headers.get("Vary")?.toLowerCase().includes("accept-encoding"), "gzip HTML lacks Vary: Accept-Encoding");
+check(compressedHome.headers.get("Cache-Control") === "no-cache, no-transform", "gzip HTML caching policy changed");
+check(!compressedHome.headers.has("ETag") && !compressedHome.headers.has("Content-Length"), "gzip HTML kept an identity representation validator");
+check(gunzipSync(Buffer.from(await compressedHome.arrayBuffer())).toString("utf8").includes('id="heroTitle"'), "gzip HTML does not decompress to the home page");
+const compressedPlain = await worker.fetch(new Request("https://bavarian-garage.ru/index.html", { headers: { "Accept-Encoding": "gzip" } }), env);
+check(compressedPlain.status === 200 && compressedPlain.headers.get("Content-Encoding") === "gzip", "plain asset HTML is not gzip-encoded by the Worker");
+check(gunzipSync(Buffer.from(await compressedPlain.arrayBuffer())).toString("utf8").includes('id="heroTitle"'), "plain asset HTML does not compress to the home page");
+const root = await request("https://bavarian-garage.ru/");
+check(root.status === 200 && (await root.text()).includes('id="heroTitle"'), "root path does not serve the home page with HTML handling disabled");
 
 const asset = await request("https://bavarian-garage.ru/assets/site.js");
 check(asset.status === 200, "asset status is not 200");
@@ -76,12 +107,30 @@ const redirected = await request("https://www.bavarian-garage.ru/coding.html?ser
 check(redirected.status === 308, "www redirect is not 308");
 check(redirected.headers.get("Location") === "https://bavarian-garage.ru/coding.html?service=diagnostic", "www redirect target is wrong");
 
+for (const [source, target] of [
+  ["http://bavarian-garage.ru/coding.html?service=diagnostic&utm_source=test", "https://bavarian-garage.ru/coding.html?service=diagnostic&utm_source=test"],
+  ["http://www.bavarian-garage.ru/coding.html?service=diagnostic", "https://bavarian-garage.ru/coding.html?service=diagnostic"],
+  ["http://bavarian-garage.ru/", "https://bavarian-garage.ru/"]
+]) {
+  const response = await request(source);
+  check(response.status === 308, `HTTPS/www redirect for ${source} is not 308`);
+  check(response.headers.get("Location") === target, `HTTPS/www redirect target is wrong for ${source}`);
+}
+
+const rss = await request("https://bavarian-garage.ru/rss.xml");
+check(rss.status === 200, "RSS is not served");
+check((rss.headers.get("Content-Type") || "").startsWith("application/xml"), "RSS content type is not application/xml");
+check((await rss.text()).includes("<rss version=\"2.0\""), "RSS body is not RSS 2.0");
+
 const missing = await request("https://bavarian-garage.ru/no-such/deep/path");
 const missingBody = await missing.text();
 check(missing.status === 404, "unknown deep path does not return 404");
 check(missingBody.includes("Такой страницы нет"), "unknown path does not use branded 404");
 check((missing.headers.get("Content-Security-Policy") || "").includes("default-src 'self'"), "404 lacks CSP");
-check(missing.headers.get("Cache-Control") === "no-cache", "404 is not no-cache");
+check(missing.headers.get("Cache-Control") === "no-cache, no-transform", "404 caching policy changed");
+const compressedMissing = await request("https://bavarian-garage.ru/no-such/deep/path", { headers: { "Accept-Encoding": "gzip" } }, precompressedEnv);
+check(compressedMissing.status === 404 && compressedMissing.headers.get("Content-Encoding") === "gzip", "gzip branded 404 is not compressed with status 404");
+check(gunzipSync(Buffer.from(await compressedMissing.arrayBuffer())).toString("utf8").includes("Такой страницы нет"), "gzip 404 body is not the branded page");
 
 const head = await request("https://bavarian-garage.ru/index.html", { method: "HEAD" });
 check(head.status === 200, "HEAD status is not 200");
@@ -91,4 +140,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("Worker checks passed: headers, strict CSP, cache policy, redirect and branded 404");
+console.log("Worker checks passed: headers, strict CSP, cache policy, gzip HTML, redirect and branded 404");

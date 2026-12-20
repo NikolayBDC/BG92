@@ -1,4 +1,4 @@
-import { SITE, OG_IMAGE, head, siteHeader, siteFooter, jsonLd, analyticsScripts, breadcrumbList, businessRef, esc, TODAY } from "./render.mjs";
+import { SITE, OG_IMAGE, head, siteHeader, siteFooter, jsonLd, analyticsScripts, breadcrumbList, businessRef, esc, TODAY, TODAY_LABEL } from "./render.mjs";
 
 export function renderBlogIndex(articles) {
   const pageUrl = `${SITE}/blog.html`;
@@ -41,7 +41,7 @@ export function renderBlogIndex(articles) {
   return `${head({ title: "Блог BG92: электроника, кодирование и диагностика BMW", description: "Журнал Bavarian Garage 92: как работает кодирование BMW, чем отличается программирование блоков, как проверить BMW перед покупкой и подготовить удалённый сеанс.", canonical, root: "", extraMeta: meta })}
 <body class="inner-page" data-page="blog">
     <a class="skip-link" href="#main">Перейти к содержанию</a>
-    ${siteHeader({ current: "blog" }).replaceAll('href="#lead"', 'href="index.html#form"')}
+    ${siteHeader({ current: "blog", leadHref: "index.html#form" })}
 
     <main id="main">
         <section class="detail-hero blog-hero" aria-labelledby="pageTitle">
@@ -52,7 +52,7 @@ export function renderBlogIndex(articles) {
                     <div class="article-hero-copy">
                         <span class="detail-kicker">Журнал · электроника BMW · практика</span>
                         <h1 id="pageTitle">Блог о BMW:<br>электроника без мифов</h1>
-                        <p class="detail-lead">Кодирование, диагностика, программирование и дооснащение BMW. Объясняю, как устроены функции, что можно проверить по VIN и где заканчиваются возможности одной настройки. Без обещаний «включить всё» и инструкций наугад.</p>
+                        <p class="detail-lead">Кодирование, диагностика, программирование и дооснащение BMW. Объясняем, как устроены функции, что можно проверить по VIN и где заканчиваются возможности одной настройки. Без обещаний «включить всё» и инструкций наугад.</p>
                     </div>
                     <aside class="detail-summary" aria-label="О журнале">
                         <div class="detail-summary-head"><span>BG92 / JOURNAL</span><span>${articles.length} материалов</span></div>
@@ -60,7 +60,7 @@ export function renderBlogIndex(articles) {
                             <div><dt>Направление</dt><dd>Электроника BMW</dd></div>
                             <div><dt>Подход</dt><dd>Практика и ограничения</dd></div>
                             <div><dt>Проверка</dt><dd>По VIN и конфигурации</dd></div>
-                            <div><dt>Обновлено</dt><dd><time datetime="${TODAY}">19.12.2026</time></dd></div>
+ <div><dt>Обновлено</dt><dd><time datetime="${TODAY}">${TODAY_LABEL}</time></dd></div>
                         </dl>
                         <p class="detail-summary-note">Материалы объясняют принципы и не заменяют диагностику конкретного автомобиля. Перед изменениями сохраняются исходные данные.</p>
                     </aside>

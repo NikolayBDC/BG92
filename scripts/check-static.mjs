@@ -148,7 +148,42 @@ if (!/yandexMetricaId:\s*("[^"]*"|'[^']*')/.test(analyticsConfig) || !/googleAna
   fail("assets/analytics-config.js", "analytics ID settings are missing");
 }
 
-for (const script of ["scripts/build-static.mjs", "scripts/check-static.mjs", "scripts/check-worker.mjs"]) {
+let rss = "";
+try {
+  rss = await readFile(path.join(root, "rss.xml"), "utf8");
+} catch {
+  fail("rss.xml", "RSS feed is missing");
+}
+if (rss) {
+  if (!/^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<rss version="2\.0"/.test(rss) || !rss.trimEnd().endsWith("</rss>")) {
+    fail("rss.xml", "not a valid-looking RSS 2.0 document");
+  }
+  for (const [, href] of rss.matchAll(/\bhref="([^"]+)"/g)) {
+    if (!href.startsWith("https://bavarian-garage.ru/")) fail("rss.xml", `non-production href ${href}`);
+  }
+  const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(match => match[1]);
+  const linkedFiles = new Set();
+  for (const [index, item] of items.entries()) {
+    const field = name => item.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`))?.[1];
+    const link = field("link");
+    const guid = field("guid");
+    if (!field("title") || !field("description") || !link || !guid) {
+      fail("rss.xml", `item ${index + 1} is missing required fields`);
+      continue;
+    }
+    let url;
+    try { url = new URL(link); } catch { fail("rss.xml", `item ${index + 1} has invalid link ${link}`); continue; }
+    if (url.protocol !== "https:" || url.origin !== "https://bavarian-garage.ru") fail("rss.xml", `item ${index + 1} link is not production HTTPS: ${link}`);
+    if (guid !== link) fail("rss.xml", `item ${index + 1} guid differs from link`);
+    const relative = decodeURIComponent(url.pathname.slice(1));
+    if (url.search || url.hash || !relative.startsWith("blog/") || !blogFiles.includes(relative)) fail("rss.xml", `item ${index + 1} points to an unknown article: ${link}`);
+    else linkedFiles.add(relative);
+  }
+  for (const file of blogFiles) if (!linkedFiles.has(file)) fail("rss.xml", `article missing from RSS: ${file}`);
+  if (items.length === 0) fail("rss.xml", "RSS has no items");
+}
+
+for (const script of ["scripts/build-static.mjs", "scripts/check-static.mjs", "scripts/check-worker.mjs", "scripts/verify-production.mjs"]) {
   if (!(await exists(path.join(root, script)))) fail(script, "maintenance script missing");
 }
 
