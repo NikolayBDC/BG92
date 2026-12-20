@@ -121,6 +121,26 @@ for (const [file, html] of pageData) {
   if (!/\bsrc="(?:\.\.\/|\/)?assets\/analytics\.js"/.test(html)) {
     fail(file, "analytics loader missing");
   }
+  if (/fonts\.(?:googleapis|gstatic)\.com/.test(html)) fail(file, "render-blocking external font request found");
+  const sheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(match => match[0]);
+  if (sheets.length !== 1 || !/assets\/bg92-2027\.[a-f0-9]{8}\.css/.test(sheets[0])) {
+    fail(file, "expected the single fingerprinted BG92 stylesheet");
+  }
+  if ((html.match(/rel="preload"[^>]*as="font"/g) || []).length !== 4) fail(file, "expected four local font preloads");
+}
+
+const bundleName = pageData.get("index.html")?.match(/assets\/(bg92-2027\.[a-f0-9]{8}\.css)/)?.[1];
+if (bundleName) {
+  const bundle = await readFile(path.join(root, "assets", bundleName), "utf8");
+  if (!bundle.includes("font-display:swap") || (bundle.match(/@font-face/g) || []).length !== 4) {
+    fail(bundleName, "self-hosted font faces missing");
+  }
+  for (const [, fontPath] of bundle.matchAll(/url\((fonts\/[a-z-]+\.[a-f0-9]{8}\.woff2)\)/g)) {
+    if (!(await exists(path.join(root, "assets", fontPath)))) fail(bundleName, `missing bundled font ${fontPath}`);
+  }
+  for (const font of ["OFL-Manrope.txt", "OFL-Unbounded.txt"]) {
+    if (!(await exists(path.join(root, "assets", "fonts", font)))) fail("assets/fonts", `missing font license ${font}`);
+  }
 }
 
 const leadForms = [...pageData.entries()].flatMap(([file, html]) =>

@@ -12,6 +12,7 @@ const types = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".webp": "image/webp",
+  ".woff2": "font/woff2",
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".jpg": "image/jpeg",
@@ -102,6 +103,18 @@ const asset = await request("https://bavarian-garage.ru/assets/site.js");
 check(asset.status === 200, "asset status is not 200");
 check((asset.headers.get("Cache-Control") || "").includes("max-age=3600"), "asset cache policy missing");
 check((asset.headers.get("Content-Security-Policy") || "").includes("script-src 'self'"), "asset lacks CSP");
+
+for (const [pathname, type] of [
+  ["/assets/bg92-2027.0af2cec6.css", "text/css"],
+  ["/assets/hero-garage.9ae27378.webp", "image/webp"],
+  ["/assets/fonts/manrope-latin.8c2def02.woff2", "font/woff2"],
+  ["/assets/fonts/unbounded-latin.22f9b928.woff2", "font/woff2"]
+]) {
+  const versioned = await request(`https://bavarian-garage.ru${pathname}`);
+  check(versioned.status === 200, `versioned asset missing: ${pathname}`);
+  check((versioned.headers.get("Content-Type") || "").startsWith(type), `versioned asset content type changed: ${pathname}`);
+  check(versioned.headers.get("Cache-Control") === "public, max-age=31536000, immutable", `versioned asset cache policy wrong: ${pathname}`);
+}
 
 const redirected = await request("https://www.bavarian-garage.ru/coding.html?service=diagnostic");
 check(redirected.status === 308, "www redirect is not 308");

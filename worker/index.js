@@ -27,12 +27,15 @@ const securityHeaders = {
 
 const canonicalOrigin = "https://bavarian-garage.ru";
 const productionHosts = new Set(["bavarian-garage.ru", "www.bavarian-garage.ru"]);
+const versionedAsset = /^\/assets\/(?:bg92-2027\.[a-f0-9]{8}\.css|hero-garage\.[a-f0-9]{8}\.webp|fonts\/(?:manrope-cyrillic|manrope-latin-ext|manrope-latin|unbounded-latin)\.[a-f0-9]{8}\.woff2)$/;
 
 function secureResponse(response, pathname) {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
 
-  if (pathname.startsWith("/assets/")) {
+  if (versionedAsset.test(pathname)) {
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (pathname.startsWith("/assets/")) {
     headers.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   } else if ((headers.get("Content-Type") || "").includes("text/html")) {
     // no-transform opts HTML out of Cloudflare RUM beacon injection, keeping the strict CSP intact.
