@@ -1,6 +1,6 @@
 # Bavarian Garage 92
 
-Статический сайт Bavarian Garage 92 — автомобильной инженерно-технической компании из Севастополя. Исходный архив — `BG92-main.zip`; проект прошёл технический аудит, федеральную SEO-фазу, миграцию публикации на Cloudflare Worker и первый этап корпоративного позиционирования 19–20.12.2026. Сторонних npm-зависимостей нет.
+Статический сайт Bavarian Garage 92 — автомобильной инженерно-технической компании из Севастополя. Исходный архив — `BG92-main.zip`; проект прошёл технический аудит, федеральную SEO-фазу, миграцию публикации на Cloudflare Worker, первый этап корпоративного позиционирования и релизную полировку 19–20.12.2026. Сторонних npm-зависимостей нет.
 
 ## Что внутри
 
@@ -8,12 +8,12 @@
 - `about.html` — страница компании: инженерные принципы, опыт, шесть направлений, границы ответственности и запрос. URL добавлен в `sitemap.xml`.
 - `remote.html` — удалённая работа по России; `fdl-coding.html`, `vo-coding.html`, `bmw-programming.html`, `diagnostic.html`, `coding.html`, `carplay.html`, `chiptuning.html`, `retrofit.html` — страницы услуг.
 - `blog.html`, `blog/*.html` — журнал из 10 статей; `rss.xml`, `sitemap.xml` генерируются из контента.
-- `assets/` — стили, изображения и скрипты: `site.css`, `inner.css`, `seo.css`, `corporate.css` (корпоративный слой поверх базовых стилей), `site.js`, `analytics.js`, `analytics-config.js`, `boot.js`, `hero-garage.webp`, `og.jpg`.
+- `assets/` — стили, изображения и скрипты: `site.css`, `inner.css`, `seo.css`, `corporate.css` (корпоративный слой и финальная палитра), `site.js`, `analytics.js`, `analytics-config.js`, `boot.js`, `seasonal.js` (сезонное приветствие по московской дате), `hero-garage.webp`, `og.jpg`.
 - `scripts/seo/*.mjs` — данные услуг/статей, шаблоны (общие шапка, подвал, меню «Направления», формы) и генератор страниц, RSS и sitemap.
 - `scripts/build-static.mjs` — сборка в `dist/`; `scripts/check-static.mjs`, `scripts/check-worker.mjs` — проверки.
 - `worker/index.js` — Cloudflare Worker: CSP и заголовки безопасности, HTTPS-редиректы apex/www, корневой rewrite, однократное gzip-сжатие HTML, кеш и брендированная 404.
 - `wrangler.jsonc` — конфигурация Worker `bg92` и Static Assets (`dist/client`, привязка `ASSETS`, `run_worker_first: true`, `html_handling: "none"`). Custom Domains apex и `www` привязаны на стороне Cloudflare; DNS-записи и настройки зоны не изменялись. Актуальная схема и доказательства — [итоговый отчёт](docs/cloudflare-migration/09_FINAL_REPORT.md).
-- `docs/` — `corporate/PHASE1_IMPLEMENTATION.md` (текущий отчёт по корпоративному этапу), `cloudflare-migration/` (комплект миграции), `AUDIT_REPORT.md` (исторический аудит до миграции), `seo/` (документация федеральной SEO-фазы).
+- `docs/` — `corporate/FINAL_RELEASE_REPORT.md` (финальный релиз и production-проверка), `corporate/PHASE1_IMPLEMENTATION.md` (реализация корпоративного этапа), `cloudflare-migration/` (комплект миграции), `AUDIT_REPORT.md` (исторический аудит до миграции), `seo/` (документация федеральной SEO-фазы).
 - `dist/` — результат сборки, вручную не редактировать.
 
 ## Сборка и проверки
@@ -42,6 +42,8 @@ python -m http.server 8787 --bind 127.0.0.1 --directory dist/client
 
 Ссылки на прежние 22 URL и структура `blog/*.html` сохранены; добавлена одна страница — `about.html`. Отчёт с перечнем изменений, проверок и ограничений: [docs/corporate/PHASE1_IMPLEMENTATION.md](docs/corporate/PHASE1_IMPLEMENTATION.md).
 
+Перед релизом 20.12.2026 палитра приведена к графиту, стали и приглушённому бордовому, карточки направлений объединены единым нейтральным акцентом, контакты Telegram разделены на персонального специалиста `@Nikolay_BDC` и официальный канал `@BavarianGarage92BMW`, добавлено сезонное приветствие с управляемым периодом. Код релиза — `83df485`; production проверен независимым CI. Подробности и откат: [docs/corporate/FINAL_RELEASE_REPORT.md](docs/corporate/FINAL_RELEASE_REPORT.md).
+
 ## Аналитика, Вебвизор и заявки
 
 1. В `assets/analytics-config.js` указан действующий счётчик Яндекс Метрики `115215580`; `webvisor: true` включает запись Вебвизора. `googleAnalyticsId` намеренно пуст — GA загрузится только после появления реального `G-...` идентификатора. `debug:true` выводит события в консоль и `CustomEvent('bg92:analytics')` для локальной проверки; на продакшене оставляйте `false`.
@@ -55,15 +57,16 @@ python -m http.server 8787 --bind 127.0.0.1 --directory dist/client
 
 Проверенная схема на 20.12.2026:
 
-- Публичный DNS apex и `www` указывает на Cloudflare, и основной домен обслуживает **Worker `bg92`**. HTTPS apex отвечает `200`; HTTP apex, HTTP `www` и HTTPS `www` отдают `308` на `https://bavarian-garage.ru/`.
-- `npm run build && npm run check` собирает и локально проверяет сайт. Публикация production-версии в этом цикле выполнена `npx wrangler deploy`; после деплоя обязательна `npm run verify:production -- --output production-verification.json`.
-- Production-проверка также запускается GitHub Actions `.github/workflows/verify.yml`. Дождитесь успешного job и проверьте артефакт `production-verification`: 22 HTML, 13 ассетов, 6 редиректов, RSS, 404. CI использует независимую сеть и подходит для проверки полной передачи крупных файлов.
+- Публичный DNS apex и `www` указывает на Cloudflare, и основной домен обслуживает **Worker `bg92`**. HTTPS apex отвечает `200`; HTTP apex, HTTP `www` и HTTPS `www` отдают `308` на `https://bavarian-garage.ru/`. При проверке 20.12.2026 DoH возвращал Cloudflare A `188.114.96.0` / `188.114.97.0` (старый локальный DNS-кэш мог ещё отдавать GitHub Pages).
+- `npm run build && npm run check` собирает и локально проверяет сайт. Публикация релиза 20.12.2026 выполнена `npx --yes wrangler@4.81.0 deploy --config wrangler.jsonc` из ветки `codex/bg92-corporate-phase1`. Активны Worker-версия `cb0996a1-bc4c-4481-b446-f390e76cb496` и deployment `ecea576d-c109-4770-bf12-5c79181d100c`. После деплоя обязательна `npm run verify:production -- --output production-verification.json`.
+- Production-проверка также запускается GitHub Actions `.github/workflows/verify.yml`. Успешный запуск `50557854909` (run `50557854909`, артефакт `production-verification-50557854909`) подтвердил: 23 HTML совпадают с локальной сборкой, 15/15 ассетов по SHA-256, 6/6 редиректов, RSS, брендированная 404, CSP и заголовки безопасности, ошибок нет. CI использует независимую сеть и подходит для проверки полной передачи крупных файлов.
 - **GitHub Pages пока намеренно оставлен включённым** как резерв для старых DNS-кэшей. Не отключайте его до завершения 24–72-часового наблюдения; этот шаг в рамках технической миграции ещё не выполнялся.
 - Wrangler OAuth не имеет прав читать DNS-записи и настройки зоны. DNS, SSL, маршруты и Custom Domains в этом цикле не изменялись. Откат и мониторинг описаны в [08_ROLLBACK_AND_MONITORING.md](docs/cloudflare-migration/08_ROLLBACK_AND_MONITORING.md).
-- При локальной проверке из сети с обрывами крупных файлов учитывайте: зависание WebP/JPEG около 20–23 КБ не доказывает дефект Worker, если независимый CI подтверждает SHA-256. Состояние работ — **частично готово** до окончания наблюдения и проверки реальной заявки/аналитики владельцем.
+- При локальной проверке из сети с обрывами крупных файлов учитывайте: зависание WebP/JPEG около 20–23 КБ не доказывает дефект Worker, если независимый CI подтверждает SHA-256. Технический релиз **опубликован и подтверждён**; владельцу остаются приёмочная проверка заявки/аналитики и решение по сохранению legacy GitHub Pages.
 
 ## Документация
 
+- [Финальный релиз корпоративной версии](docs/corporate/FINAL_RELEASE_REPORT.md)
 - [Корпоративный этап 1: реализация и проверка](docs/corporate/PHASE1_IMPLEMENTATION.md)
 - [Аудит и итоги технической модернизации](docs/AUDIT_REPORT.md)
 - [Итоговый отчёт о миграции Cloudflare](docs/cloudflare-migration/09_FINAL_REPORT.md)
