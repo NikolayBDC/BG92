@@ -172,6 +172,61 @@
         return box;
     };
 
+    // Зимняя сцена живёт только внутри шапки и всегда остаётся под её содержимым.
+    const header = document.querySelector('.site-header');
+    if (header && !header.querySelector('.ny-atmosphere')) {
+        const atmosphere = element('div', 'ny-atmosphere');
+        atmosphere.setAttribute('aria-hidden', 'true');
+
+        const snow = element('div', 'ny-snow');
+        let seed = 92027;
+        const random = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+        };
+        for (let i = 0; i < 20; i += 1) {
+            const flake = element('i');
+            flake.style.setProperty('--x', `${(3 + random() * 94).toFixed(2)}%`);
+            flake.style.setProperty('--y', `${(random() * 78).toFixed(2)}px`);
+            flake.style.setProperty('--s', `${(0.8 + random() * 1.6).toFixed(2)}px`);
+            flake.style.setProperty('--o', `${(0.24 + random() * 0.43).toFixed(2)}`);
+            flake.style.setProperty('--t', `${(6.5 + random() * 6.5).toFixed(2)}s`);
+            flake.style.setProperty('--d', `${(-random() * 12).toFixed(2)}s`);
+            flake.style.setProperty('--drift', `${(-11 + random() * 22).toFixed(2)}px`);
+            snow.append(flake);
+        }
+        atmosphere.append(snow);
+
+        const art = (className, viewBox, paths) => {
+            const svg = document.createElementNS(SVG_NS, 'svg');
+            svg.setAttribute('class', className);
+            svg.setAttribute('viewBox', viewBox);
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('focusable', 'false');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '1.25');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            svg.innerHTML = paths;
+            return svg;
+        };
+
+        const snowman = art('ny-snowman', '0 0 40 54',
+            '<path d="M1 52h38" opacity=".45"/>' +
+            '<circle cx="20" cy="38" r="11"/><circle cx="20" cy="21" r="8"/>' +
+            '<path d="M12 15h16V9H12zM8 15h24M16 31h8"/>' +
+            '<circle cx="17" cy="20" r=".85" fill="currentColor" stroke="none"/>' +
+            '<circle cx="23" cy="20" r=".85" fill="currentColor" stroke="none"/>' +
+            '<path d="M20 22l5 1.7M20 34v.2M20 39v.2"/>' +
+            '<path d="M9 33 3 27M31 33l6-4M9 40l-5 2M31 40l5 2"/>');
+        const ornament = art('ny-ornament', '0 0 28 32',
+            '<path d="M14 2 5 14h6L4 24h20L17 14h6L14 2zM14 24v6M9 30h10"/>' +
+            '<path d="M14 10v4M14 18v3" opacity=".5"/>');
+        atmosphere.append(snowman, ornament);
+        header.insertBefore(atmosphere, header.firstChild);
+    }
+
     // Небольшой зимний знак у логотипа. Не перекрывает текст и элементы управления.
     const brandMark = document.querySelector('.site-header .brand-mark');
     if (brandMark) {
