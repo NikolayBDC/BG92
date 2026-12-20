@@ -21,7 +21,8 @@
 
 - Рабочая ветка: `codex/bg92-visual-refinement-2027` (от `0a3ff82`).
 - Ветка изолирована от `main`; автоматический merge и deployment запрещены и не выполнялись.
-- Итоговый commit ветки и её публикация указаны в финальном сообщении и `BG92_WORK_CONTEXT.md`.
+- Итоговый commit ветки: `365216e607cda080a123464edefd12e87d2e626e` (`feat(visual): refine graphite identity and seasonal campaign`).
+- Ветка опубликована только как отдельная ветка: <https://github.com/NikolayBDC/BG92/tree/codex/bg92-visual-refinement-2027>. `origin/main` остался на `0a3ff82`; pull request, merge и deployment не выполнялись.
 
 ## 4. Предварительный аудит
 
