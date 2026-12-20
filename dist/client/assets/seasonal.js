@@ -184,12 +184,12 @@
             seed = (seed * 1664525 + 1013904223) >>> 0;
             return seed / 4294967296;
         };
-        for (let i = 0; i < 20; i += 1) {
+        for (let i = 0; i < 22; i += 1) {
             const flake = element('i');
             flake.style.setProperty('--x', `${(3 + random() * 94).toFixed(2)}%`);
             flake.style.setProperty('--y', `${(random() * 78).toFixed(2)}px`);
-            flake.style.setProperty('--s', `${(0.8 + random() * 1.6).toFixed(2)}px`);
-            flake.style.setProperty('--o', `${(0.24 + random() * 0.43).toFixed(2)}`);
+            flake.style.setProperty('--s', `${(1 + random() * 1.6).toFixed(2)}px`);
+            flake.style.setProperty('--o', `${(0.28 + random() * 0.44).toFixed(2)}`);
             flake.style.setProperty('--t', `${(6.5 + random() * 6.5).toFixed(2)}s`);
             flake.style.setProperty('--d', `${(-random() * 12).toFixed(2)}s`);
             flake.style.setProperty('--drift', `${(-11 + random() * 22).toFixed(2)}px`);
@@ -221,8 +221,8 @@
             '<path d="M20 22l5 1.7M20 34v.2M20 39v.2"/>' +
             '<path d="M9 33 3 27M31 33l6-4M9 40l-5 2M31 40l5 2"/>');
         const ornament = art('ny-ornament', '0 0 28 32',
-            '<path d="M14 2 5 14h6L4 24h20L17 14h6L14 2zM14 24v6M9 30h10"/>' +
-            '<path d="M14 10v4M14 18v3" opacity=".5"/>');
+            '<path d="M14 2 8 11h4l-6 8h5l-6 7h18l-6-7h5l-6-8h4zM14 26v5M9 31h10"/>' +
+            '<path d="M14 9v12" opacity=".38"/>');
         atmosphere.append(snowman, ornament);
         header.insertBefore(atmosphere, header.firstChild);
     }

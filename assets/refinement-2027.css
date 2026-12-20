@@ -1378,3 +1378,141 @@ body {
         background-position: 64% center;
     }
 }
+
+/* -------------------------------------------------------------------------
+ * Final polish — one continuous graphite surface.
+ * The workshop photograph is material inside the page, never a separate band.
+ * ---------------------------------------------------------------------- */
+
+/* One confident heading mass; the wine accent stays on controls and rules. */
+.home-page .hero h1 span {
+    color: var(--ink);
+}
+
+.home-page .hero::after {
+    background: linear-gradient(180deg, rgba(8, 12, 15, .86) 0%, rgba(8, 12, 15, .52) 34%, rgba(8, 12, 15, .42) 58%, var(--ref-canvas) 100%);
+}
+
+/* The seasonal programme follows the hero: continue the canvas instead of
+ * showing the same car a second time in an adjacent block. */
+.home-page .ny-season {
+    background-color: var(--ref-canvas) !important;
+    background-image: linear-gradient(180deg, var(--ref-canvas) 0%, var(--ref-surface-1) 20%, var(--ref-surface-1) 100%) !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+    border-top-color: transparent;
+}
+
+.home-page .ny-season-panel {
+    background: transparent !important;
+}
+
+.ny-season-panel::after {
+    display: none !important;
+}
+
+/* Closing CTAs keep the photograph as a quiet bookend. Both edges dissolve
+ * into the page canvas; only the centre of the frame carries the image. */
+.about-page .about-cta,
+.detail-cta {
+    background-color: var(--ref-canvas);
+    background-image:
+        linear-gradient(180deg, var(--ref-canvas) 0%, rgba(11, 16, 19, 0) 20%, rgba(11, 16, 19, 0) 76%, var(--ref-canvas) 100%),
+        linear-gradient(90deg, rgba(11, 16, 19, .985) 0%, rgba(11, 16, 19, .93) 44%, rgba(11, 16, 19, .55) 78%, rgba(11, 16, 19, .38) 100%),
+        url("hero-garage.webp");
+    background-position: center, center, center 58%;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.about-page .about-cta-box,
+.detail-cta-box {
+    border-color: var(--ref-line-strong);
+    background: rgba(10, 15, 18, .84);
+}
+
+/* Same graphite plate as the site-wide primary CTA, without another accent. */
+.detail-cta-actions > .button:first-child {
+    border-color: rgba(222, 231, 233, .36);
+    background: linear-gradient(180deg, #2a3438, #20292d);
+    color: var(--ref-paper);
+}
+
+.detail-cta-actions > .button:first-child:hover,
+.detail-cta-actions > .button:first-child:focus-visible {
+    border-color: rgba(231, 238, 240, .56);
+    background: linear-gradient(180deg, #364247, #28343a);
+    color: #fff;
+}
+
+/* The contact form closes the home page with the same photograph as a
+ * deliberate bookend, softened at both the top and the footer seam. */
+.home-page .contact {
+    background-color: var(--ref-canvas);
+    background-image:
+        linear-gradient(180deg, var(--ref-canvas) 0%, rgba(11, 16, 19, 0) 18%, rgba(11, 16, 19, 0) 76%, #070a0c 100%),
+        linear-gradient(90deg, rgba(11, 16, 19, .987) 0%, rgba(11, 16, 19, .94) 48%, rgba(11, 16, 19, .62) 78%, rgba(11, 16, 19, .34) 100%),
+        url("hero-garage.webp");
+    background-position: center, center, 55% 60%;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* Bring the article rail closer to the measure and centre the reading column
+ * on wide screens. On tall desktops the consultation card stays alongside
+ * the article; shorter screens keep the rail static so nothing is cut off. */
+@media (min-width: 1101px) {
+    .article-shell {
+        grid-template-columns: minmax(0, 1fr) 300px;
+        column-gap: clamp(48px, 4.5vw, 64px);
+        max-width: 1200px;
+    }
+}
+
+@media (min-width: 1101px) and (min-height: 940px) {
+    .article-aside {
+        position: sticky;
+        top: 100px;
+        align-self: start;
+    }
+}
+
+/* Winter line icons: a little more weight for recognition at 1×, still tiny. */
+.ny-snowman {
+    left: calc(50% - 322px);
+    bottom: 8px;
+    width: 31px;
+    height: 42px;
+    opacity: .82;
+}
+
+.ny-ornament {
+    right: calc(50% - 338px);
+    bottom: 12px;
+    width: 28px;
+    height: 32px;
+    opacity: .72;
+}
+
+.ny-snowman svg,
+.ny-ornament svg {
+    stroke-width: 1.35px;
+}
+
+@media (max-width: 580px) {
+    .about-page .about-cta,
+    .detail-cta {
+        background-image:
+            linear-gradient(180deg, var(--ref-canvas) 0%, rgba(9, 13, 16, .92) 14%, rgba(9, 13, 16, .88) 78%, var(--ref-canvas) 100%),
+            url("hero-garage.webp");
+        background-position: center, 62% 62%;
+    }
+
+    .home-page .contact {
+        background-image:
+            linear-gradient(180deg, var(--ref-canvas) 0%, rgba(11, 16, 19, .92) 13%, rgba(11, 16, 19, .95) 78%, #070a0c 100%),
+            url("hero-garage.webp");
+        background-position: center, 64% 58%;
+    }
+}
